@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PayMe",
-  description: "Cobros y ventas para tu negocio",
+  title: "Iniciar sesión | PayMe",
+  description: "Accede a tu gestor de pagos PayMe.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
