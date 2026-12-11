@@ -10,10 +10,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@payme/contracts": "workspace:*"
+    "@payme/contracts": "workspace:*",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/pg": "^8.23.1",
     "tsx": "^4",
     "typescript": "^5"
   }
