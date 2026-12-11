@@ -1,10 +1,17 @@
-﻿{
+{
   "name": "payme-monorepo",
   "private": true,
   "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "pnpm -r --parallel dev",
     "dev:web": "pnpm --filter @payme/web dev",
-    "build:web": "pnpm --filter @payme/web build",
-    "lint:web": "pnpm --filter @payme/web lint"
+    "dev:api": "pnpm --filter @payme/api dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   }
 }

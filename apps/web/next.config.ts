@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  transpilePackages: ["@payme/contracts"],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
