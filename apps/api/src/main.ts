@@ -4,20 +4,15 @@
 export {};
 
 import "./config/env.js";
-import { testDbConnection, pool } from "./shared/infrastructure/database/supabase/db.js"; //inspectTables, countRows
 
 async function main() {
   try {
-    //await testDbConnection();
-    //await inspectTables();
-    //await countRows("usuarios");
   } finally {
-    await pool.end();
   }
 }
 
 main().catch((err) => {
-  console.error("Error conectando a la BD:", err);
+  console.error("Error ejecutando main:", err);
   process.exit(1);
 });
 

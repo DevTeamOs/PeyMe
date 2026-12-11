@@ -4,7 +4,7 @@
  */
 
 import { pool } from "../../../../shared/infrastructure/database/supabase/db.js";
-import type { UserRepository } from "../../application/ports/outbound/user.repository.js";
+import { CreateUserInput, UserRepository } from "../../application/ports/outbound/user.repository.js";
 import type { User } from "../../domain/user.entity.js";
 
 interface UsuarioRow {
@@ -18,32 +18,50 @@ interface UsuarioRow {
 
 export class PgUserRepository implements UserRepository {
   async findById(id: string): Promise<User | null> {
-    const result = await pool.query<UsuarioRow>(
-      `SELECT
-         user_id,
-         created_at,
-         nombres,
-         apellidos,
-         email,
-         whatsapp
-       FROM public.usuarios
-       WHERE user_id = $1
-       LIMIT 1;`,
-      [id]
-    );
+    const query = `
+      SELECT user_id, created_at, nombres, apellidos, email, whatsapp
+      FROM public.usuarios
+      WHERE user_id = $1
+    `;
+    const result = await pool.query(query, [id]);
+
+    if (result.rows.length === 0) return null;
 
     const row = result.rows[0];
-    if (!row) {
-      return null;
-    }
+    return {
+      id: row.user_id,
+      createdAt: row.created_at,
+      nombres: row.nombres,
+      apellidos: row.apellidos,
+      emails: row.email ?? [],
+      whatsapp: row.whatsapp ?? null,
+    };
+  }
+
+  async create(input: CreateUserInput): Promise<User> {
+    const query = `
+      INSERT INTO public.usuarios (nombres, apellidos, email, whatsapp, password)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING user_id, created_at, nombres, apellidos, email, whatsapp
+    `;
+    const values = [
+      input.nombres,
+      input.apellidos,
+      input.emails,
+      input.whatsapp,
+      input.passwordHash,
+    ];
+
+    const result = await pool.query(query, values);
+    const row = result.rows[0];
 
     return {
       id: row.user_id,
-      createdAt: new Date(row.created_at),
+      createdAt: row.created_at,
       nombres: row.nombres,
       apellidos: row.apellidos,
-      emails: row.email,
-      whatsapp: row.whatsapp,
+      emails: row.email ?? [],
+      whatsapp: row.whatsapp ?? null,
     };
   }
 }
