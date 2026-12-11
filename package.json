@@ -1,27 +1,10 @@
-{
-  "name": "payme",
-  "version": "0.1.0",
+﻿{
+  "name": "payme-monorepo",
   "private": true,
+  "packageManager": "pnpm@12.9.1",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "dev:web": "pnpm --filter @payme/web dev",
+    "build:web": "pnpm --filter @payme/web build",
+    "lint:web": "pnpm --filter @payme/web lint"
   }
 }
