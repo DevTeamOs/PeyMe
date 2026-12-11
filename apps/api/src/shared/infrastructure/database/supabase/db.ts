@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { env } from "../config/env.js";
+import { env } from "../../../../config/env.js";
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
@@ -34,4 +34,5 @@ export async function countRows(tableName: string): Promise<void> {
 
   const res = await pool.query<{ total: string }>(`SELECT COUNT(*)::text AS total FROM ${tableName};`);
   console.log(`Registros en ${tableName}:`, Number(res.rows[0]?.total ?? 0));
-}*/
+}
+*/

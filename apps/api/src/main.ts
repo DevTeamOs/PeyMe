@@ -4,7 +4,7 @@
 export {};
 
 import "./config/env.js";
-import { testDbConnection, pool } from "./shared/db.js"; //inspectTables, countRows
+import { testDbConnection, pool } from "./shared/infrastructure/database/supabase/db.js"; //inspectTables, countRows
 
 async function main() {
   try {
