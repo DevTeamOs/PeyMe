@@ -14,6 +14,17 @@
   --color-outline: rgb(115 116 112 / 42%);
   --color-muted: rgb(115 116 112 / 45%);
   --color-focus: rgb(167 198 88 / 30%);
+  /* Estado seleccionado (#A7C658) y subrayado de texto (#66C4F8 al 26%). */
+  --color-selected: var(--color-green);
+  --color-underline: #66c4f842;
+  /* Superficie tenue de chips y botones de icono. */
+  --color-surface-tint: #e9f2e9;
+  /* Etiquetas de estado de las ventas. */
+  --color-badge-accepted: #e7fcb3;
+  --color-badge-denied: #fcfab3;
+  --color-badge-error: #fcb3b3;
+  /* Verde de las acciones: botones y folio seleccionado. */
+  --color-action: #afce5d;
   --background: var(--color-surface);
   --foreground: var(--color-ink);
   color-scheme: light;
@@ -22,8 +33,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
 }
 
 * {
@@ -36,9 +48,16 @@ html {
   background: var(--color-surface);
 }
 
-body {
-  min-height: 100%;
-  margin: 0;
-  background: transparent;
-  color: var(--foreground);
+/* Texto base del producto: Inter 400 a 18px. */
+@layer base {
+  body {
+    min-height: 100%;
+    margin: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans), Inter, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
 }

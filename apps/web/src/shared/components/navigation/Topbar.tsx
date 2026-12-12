@@ -1,0 +1,58 @@
+"use client";
+
+import { HandCoins, ListIndentDecrease, ListIndentIncrease } from "lucide-react";
+import Link from "next/link";
+
+import { WORKSPACE_NAVIGATION } from "@/shared/constants/navigation";
+import { useNavigationCollapsed } from "@/shared/hooks/useNavigationCollapsed";
+
+import { TopbarNav } from "./TopbarNav";
+import styles from "./Topbar.module.css";
+
+/**
+ * Barra de navegación principal del workspace de PayMe.
+ * Se ubica en el slot izquierdo del layout autenticado y puede contraerse a
+ * un rail de iconos. Las rutas y etiquetas viven en `WORKSPACE_NAVIGATION`.
+ */
+export function Topbar() {
+  const { collapsed, toggle } = useNavigationCollapsed();
+  const ToggleIcon = collapsed ? ListIndentIncrease : ListIndentDecrease;
+
+  return (
+    <aside
+      aria-label="Navegación del workspace"
+      className={styles.topbar}
+      data-collapsed={collapsed}
+    >
+      <header className={styles.header}>
+        <Link
+          aria-label="PayMe, ir al dashboard"
+          className={styles.brand}
+          href="/dashboard"
+        >
+          <HandCoins
+            aria-hidden="true"
+            className={styles.brandMark}
+            size={40}
+            strokeWidth={2}
+          />
+          <span className={styles.brandName}>PayMe</span>
+        </Link>
+
+        <button
+          aria-controls="workspace-navigation"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
+          className={styles.collapseButton}
+          onClick={toggle}
+          title={collapsed ? "Expandir navegación" : "Contraer navegación"}
+          type="button"
+        >
+          <ToggleIcon aria-hidden="true" size={20} strokeWidth={2} />
+        </button>
+      </header>
+
+      <TopbarNav items={WORKSPACE_NAVIGATION} />
+    </aside>
+  );
+}
