@@ -1,58 +1,58 @@
 "use client";
 
-import { HandCoins, ListIndentDecrease, ListIndentIncrease } from "lucide-react";
-import Link from "next/link";
+import { Bell } from "lucide-react";
 
-import { WORKSPACE_NAVIGATION } from "@/shared/constants/navigation";
-import { useNavigationCollapsed } from "@/shared/hooks/useNavigationCollapsed";
+import { WORKSPACE_USER } from "@/shared/constants/user";
+import type { WorkspaceUser } from "@/shared/types/user";
+import { getInitials } from "@/shared/utils/user";
 
-import { TopbarNav } from "./TopbarNav";
 import styles from "./Topbar.module.css";
+import { TopbarTitle } from "./TopbarTitle";
+
+type TopbarProps = {
+  /** Identidad mostrada a la derecha de la barra. */
+  user?: WorkspaceUser;
+  /** Acción de la campana. Sin ella el botón queda inerte. */
+  onNotificationsClick?: () => void;
+};
 
 /**
- * Barra de navegación principal del workspace de PayMe.
- * Se ubica en el slot izquierdo del layout autenticado y puede contraerse a
- * un rail de iconos. Las rutas y etiquetas viven en `WORKSPACE_NAVIGATION`.
+ * Barra superior del workspace de PayMe: título de la pantalla, notificaciones
+ * e identidad del usuario. Vive a la derecha de la barra lateral y comparte su
+ * altura de cabecera.
  */
-export function Topbar() {
-  const { collapsed, toggle } = useNavigationCollapsed();
-  const ToggleIcon = collapsed ? ListIndentIncrease : ListIndentDecrease;
+export function Topbar({
+  user = WORKSPACE_USER,
+  onNotificationsClick,
+}: TopbarProps) {
+  const initials = getInitials(user.name);
 
   return (
-    <aside
-      aria-label="Navegación del workspace"
-      className={styles.topbar}
-      data-collapsed={collapsed}
-    >
-      <header className={styles.header}>
-        <Link
-          aria-label="PayMe, ir al dashboard"
-          className={styles.brand}
-          href="/dashboard"
-        >
-          <HandCoins
-            aria-hidden="true"
-            className={styles.brandMark}
-            size={40}
-            strokeWidth={2}
-          />
-          <span className={styles.brandName}>PayMe</span>
-        </Link>
+    <header className={styles.topbar}>
+      <TopbarTitle />
 
-        <button
-          aria-controls="workspace-navigation"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
-          className={styles.collapseButton}
-          onClick={toggle}
-          title={collapsed ? "Expandir navegación" : "Contraer navegación"}
-          type="button"
-        >
-          <ToggleIcon aria-hidden="true" size={20} strokeWidth={2} />
-        </button>
-      </header>
+      <span aria-hidden="true" className={styles.divider} />
 
-      <TopbarNav items={WORKSPACE_NAVIGATION} />
-    </aside>
+      <button
+        aria-label="Notificaciones"
+        className={styles.notifications}
+        onClick={onNotificationsClick}
+        title="Notificaciones"
+        type="button"
+      >
+        <Bell aria-hidden="true" size={20} strokeWidth={2} />
+      </button>
+
+      {/* TODO: la identidad es fija hasta conectar la sesión real. */}
+      <div className={styles.user}>
+        <span aria-hidden="true" className={styles.avatar}>
+          {initials}
+        </span>
+        <span className={styles.identity}>
+          <span className={styles.name}>{user.name}</span>
+          <span className={styles.role}>{user.role}</span>
+        </span>
+      </div>
+    </header>
   );
 }

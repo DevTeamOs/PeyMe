@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { NavBarTitle } from "@/shared/components/navigation/NavBarTitle";
+import { TopbarTitleOverride } from "@/shared/components/navigation/TopbarTitle";
 
 import { BusinessDetailsForm } from "./BusinessDetailsForm";
 import { CreateBusinessEmptyState } from "./CreateBusinessEmptyState";
@@ -11,7 +11,8 @@ import styles from "../business-onboarding.module.css";
 
 /**
  * Alta de negocio: estado vacío que abre el formulario del primer paso.
- * El rail de pasos y el título de la barra solo aparecen con el formulario.
+ * La barra superior muestra el título de la ruta; con el formulario abierto se
+ * ajusta al nombre del paso.
  */
 export function BusinessOnboardingFlow() {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -22,7 +23,7 @@ export function BusinessOnboardingFlow() {
 
   return (
     <>
-      <NavBarTitle>Acerca de tu negocio</NavBarTitle>
+      <TopbarTitleOverride>Acerca de tu negocio</TopbarTitleOverride>
       <div className={styles.onboarding}>
         <OnboardingStepper currentStepId="business" />
         <div className={styles.card}>

@@ -5,10 +5,9 @@ export type BusinessDetails = {
   companyType: string;
   employeeCount: string;
   country: string;
+  state: string;
   street: string;
   neighborhood: string;
-  /** Segundo campo "Colonia" de la fila de dirección, tal como está en el diseño. */
-  neighborhoodAlt: string;
   city: string;
   postalCode: string;
   sameBillingAddress: boolean;

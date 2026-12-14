@@ -1,10 +1,10 @@
 "use client";
 
+import type { Movement } from "@/shared/types/movement";
 import { Button } from "@/shared/components/ui/Button";
 import { formatCurrency } from "@/shared/utils/currency";
 import { formatDateAndTime } from "@/shared/utils/date";
 
-import type { Movement } from "../types/movement";
 import styles from "../movements.module.css";
 
 type MovementsTableProps = {
@@ -39,7 +39,7 @@ export function MovementsTable({
                   {date}, {time}
                 </td>
                 <td>{movement.quantity}</td>
-                <td>{formatCurrency(movement.amount)}</td>
+                <td>{formatCurrency(movement.amountInCents)}</td>
               </tr>
             );
           })}
@@ -51,7 +51,7 @@ export function MovementsTable({
           <p className={styles.emptyText}>
             No hay movimientos con estos filtros.
           </p>
-          <Button onClick={onResetFilters} size="sm" variant="secondary">
+          <Button onClick={onResetFilters} size="sm" variant="primary">
             Limpiar filtros
           </Button>
         </div>

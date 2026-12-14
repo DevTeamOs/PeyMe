@@ -4,8 +4,9 @@ import { QRCodeSVG } from "qrcode.react";
 
 import { Button } from "@/shared/components/ui/Button";
 import { Modal } from "@/shared/components/ui/Modal";
+import type { Sale } from "@/shared/types/sale";
+import { formatSaleFolio } from "@/shared/utils/sales";
 
-import type { Sale } from "../types/sale";
 import styles from "../points-of-sale.module.css";
 
 /** Lado del QR dentro del marco de la referencia. */
@@ -41,7 +42,7 @@ export function SaleQrDialog({ onClose, sale }: SaleQrDialogProps) {
               fgColor="currentColor"
               level="M"
               size={QR_SIZE}
-              title={`Código QR de la venta ${sale.id}`}
+              title={`Código QR de la venta ${formatSaleFolio(sale.id)}`}
               value={sale.codiCode}
             />
           </div>

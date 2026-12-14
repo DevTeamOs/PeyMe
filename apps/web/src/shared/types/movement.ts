@@ -1,6 +1,4 @@
-export type PaymentMethod = "qr" | "codi" | "terminal";
-
-export type PaymentStatus = "accepted" | "cancelled";
+import type { MovementStatus, PaymentMethod } from "@payme/contracts";
 
 export type Movement = {
   id: string;
@@ -8,8 +6,8 @@ export type Movement = {
   createdAt: string;
   /** Artículos cobrados en el movimiento. */
   quantity: number;
-  /** Importe cobrado en pesos. */
-  amount: number;
+  /** Importe cobrado en centavos. */
+  amountInCents: number;
   method: PaymentMethod;
-  status: PaymentStatus;
+  status: MovementStatus;
 };

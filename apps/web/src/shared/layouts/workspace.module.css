@@ -1,7 +1,9 @@
+/* Estructura del workspace: barra lateral, barra superior y área de contenido. */
+
 .workspace {
   display: flex;
   min-height: 100vh;
-  background: var(--color-surface);
+  background: var(--color-canvas);
 }
 
 .main {

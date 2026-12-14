@@ -1,61 +1,72 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 
-import { SALES } from "../constants/sales";
+import { filterSales } from "@/shared/utils/sales";
+
+import { useSales } from "../hooks/useSales";
 import styles from "../points-of-sale.module.css";
 
 import { SaleCard } from "./SaleCard";
 import { SaleDetails } from "./SaleDetails";
 import { SaleQrDialog } from "./SaleQrDialog";
-import { SalesToolbar } from "./SalesToolbar";
+import { SalesToolbar, type SalesLayout } from "./SalesToolbar";
 
-/**
- * Ventas por caja u orden: listado filtrable de ventas y detalle de la venta
- * seleccionada. La primera venta visible queda seleccionada por defecto.
- */
-export function SalesView() {
+type SalesBoardProps = {
+  /** Estado con el que arranca el filtro. Llega desde el dashboard. */
+  initialStatus: string;
+};
+
+function SalesBoard({ initialStatus }: SalesBoardProps) {
+  const sales = useSales();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [selectedId, setSelectedId] = useState(SALES[0]?.id ?? "");
+  const [status, setStatus] = useState(initialStatus);
+  const [layout, setLayout] = useState<SalesLayout>("grid");
+  /** `null` con el panel abierto significa una venta nueva sin capturar. */
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [qrSaleId, setQrSaleId] = useState<string | null>(null);
 
-  const visibleSales = useMemo(() => {
-    const term = search.trim().toLowerCase();
+  const visibleSales = useMemo(
+    () => filterSales(sales, { search, status }),
+    [sales, search, status],
+  );
 
-    return SALES.filter((sale) => {
-      const matchesStatus = status === "all" || sale.status === status;
-      const matchesSearch =
-        term === "" ||
-        sale.id.toLowerCase().includes(term) ||
-        sale.items.some((item) => item.name.toLowerCase().includes(term));
+  const selectedSale = sales.find((sale) => sale.id === selectedId) ?? null;
+  const qrSale = sales.find((sale) => sale.id === qrSaleId) ?? null;
 
-      return matchesStatus && matchesSearch;
-    });
-  }, [search, status]);
+  const openSaleDetails = (saleId: string) => {
+    setSelectedId(saleId);
+    setIsDetailsOpen(true);
+  };
 
-  const selectedSale =
-    visibleSales.find((sale) => sale.id === selectedId) ?? visibleSales[0] ?? null;
-
-  const qrSale = SALES.find((sale) => sale.id === qrSaleId) ?? null;
+  /** "Crear venta nueva" abre el panel en blanco, listo para capturar. */
+  const openNewSale = () => {
+    setSelectedId(null);
+    setIsDetailsOpen(true);
+  };
 
   return (
     <section aria-label="Ventas por caja u orden" className={styles.screen}>
       <SalesToolbar
+        layout={layout}
+        onCreateSale={openNewSale}
+        onLayoutChange={setLayout}
         onSearchChange={setSearch}
         onStatusChange={setStatus}
         search={search}
         status={status}
       />
 
-      <div className={styles.body}>
-        <div className={styles.cards}>
+      <div className={styles.body} data-details={isDetailsOpen}>
+        <div className={styles.cards} data-layout={layout}>
           {visibleSales.length > 0 ? (
             visibleSales.map((sale) => (
               <SaleCard
                 isSelected={sale.id === selectedSale?.id}
                 key={sale.id}
-                onSelect={setSelectedId}
+                onSelect={openSaleDetails}
                 onShowQr={setQrSaleId}
                 sale={sale}
               />
@@ -67,9 +78,10 @@ export function SalesView() {
           )}
         </div>
 
-        {selectedSale ? (
+        {isDetailsOpen ? (
           <SaleDetails
-            key={selectedSale.id}
+            key={selectedSale?.id ?? "new-sale"}
+            onClose={() => setIsDetailsOpen(false)}
             onGenerateQr={setQrSaleId}
             sale={selectedSale}
           />
@@ -78,5 +90,24 @@ export function SalesView() {
 
       <SaleQrDialog onClose={() => setQrSaleId(null)} sale={qrSale} />
     </section>
+  );
+}
+
+/** El estado inicial del filtro llega por la URL (`?estado=denied`). */
+function SalesBoardWithRouteFilters() {
+  const searchParams = useSearchParams();
+
+  return <SalesBoard initialStatus={searchParams.get("estado") ?? "all"} />;
+}
+
+/**
+ * Ventas por caja u orden. El historial siempre es una cuadrícula de tres
+ * columnas y el detalle solo aparece cuando se pide.
+ */
+export function SalesView() {
+  return (
+    <Suspense fallback={<SalesBoard initialStatus="all" />}>
+      <SalesBoardWithRouteFilters />
+    </Suspense>
   );
 }

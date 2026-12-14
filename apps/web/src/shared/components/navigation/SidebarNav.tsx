@@ -7,18 +7,18 @@ import { Suspense } from "react";
 import type { NavigationItem } from "@/shared/types/navigation";
 import { isNavigationItemActive } from "@/shared/utils/navigation";
 
-import styles from "./Topbar.module.css";
+import styles from "./Sidebar.module.css";
 
-type TopbarNavProps = {
+type SidebarNavProps = {
   items: readonly NavigationItem[];
 };
 
-type TopbarNavListProps = {
+type SidebarNavListProps = {
   items: readonly NavigationItem[];
   activeHref: string | null;
 };
 
-function TopbarNavList({ items, activeHref }: TopbarNavListProps) {
+function SidebarNavList({ items, activeHref }: SidebarNavListProps) {
   return (
     <ul className={styles.list}>
       {items.map((item) => {
@@ -49,12 +49,12 @@ function TopbarNavList({ items, activeHref }: TopbarNavListProps) {
   );
 }
 
-function ActiveTopbarNav({ items }: TopbarNavProps) {
+function ActiveSidebarNav({ items }: SidebarNavProps) {
   const pathname = usePathname();
   const activeHref =
     items.find((item) => isNavigationItemActive(pathname, item.href))?.href ?? null;
 
-  return <TopbarNavList activeHref={activeHref} items={items} />;
+  return <SidebarNavList activeHref={activeHref} items={items} />;
 }
 
 /**
@@ -63,15 +63,15 @@ function ActiveTopbarNav({ items }: TopbarNavProps) {
  * listado se renderiza dentro de un límite de Suspense con un respaldo sin
  * resaltado activo.
  */
-export function TopbarNav({ items }: TopbarNavProps) {
+export function SidebarNav({ items }: SidebarNavProps) {
   return (
     <nav
       aria-label="Secciones del workspace"
       className={styles.nav}
       id="workspace-navigation"
     >
-      <Suspense fallback={<TopbarNavList activeHref={null} items={items} />}>
-        <ActiveTopbarNav items={items} />
+      <Suspense fallback={<SidebarNavList activeHref={null} items={items} />}>
+        <ActiveSidebarNav items={items} />
       </Suspense>
     </nav>
   );

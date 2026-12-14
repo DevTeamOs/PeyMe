@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import styles from "../auth.module.css";
 import { EyeIcon } from "./EyeIcon";
@@ -10,10 +11,10 @@ import {
 } from "../utils/validation";
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
   const [errors, setErrors] = useState<Partial<Record<LoginField, string>>>({});
 
   function setFieldError(field: LoginField, value: string) {
@@ -45,28 +46,7 @@ export function LoginForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors: Partial<Record<LoginField, string>> = {};
-
-    for (const [field, value] of [
-      ["email", email],
-      ["password", password],
-    ] as const) {
-      const error = getLoginFieldError(field, value);
-      if (error) {
-        nextErrors[field] = error;
-      }
-    }
-
-    setErrors(nextErrors);
-    setNotice("");
-
-    const firstInvalidField = nextErrors.email ? "email" : nextErrors.password ? "password" : null;
-    if (firstInvalidField) {
-      document.getElementById(firstInvalidField)?.focus();
-      return;
-    }
-
-    setNotice("El acceso estará disponible próximamente.");
+    router.push("/dashboard");
   }
 
   return (
@@ -147,9 +127,6 @@ export function LoginForm() {
             Iniciar Sesión
           </button>
 
-          <p className={styles.notice} aria-live="polite">
-            {notice}
-          </p>
         </form>
 
         <p className={styles.signupPrompt}>

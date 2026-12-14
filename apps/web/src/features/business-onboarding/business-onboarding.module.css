@@ -71,7 +71,7 @@
   left: 8px;
   width: 6px;
   height: 100%;
-  background: color-mix(in srgb, var(--color-lime) 40%, var(--color-white));
+  background: var(--color-lime-soft);
 }
 
 .stepDot {
@@ -81,7 +81,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-green) 60%, var(--color-white));
+  background: var(--color-green-soft);
 }
 
 .step[data-status="current"] .stepDot {
@@ -121,9 +121,21 @@
 
 .addressRow {
   display: grid;
-  /* La ciudad no baja de 190px: debajo, los otros campos ceden espacio. */
-  grid-template-columns: minmax(0, 350fr) minmax(190px, 190fr) minmax(0, 327fr);
+  /* El código postal mantiene espacio suficiente antes del selector de estado. */
+  grid-template-columns: minmax(190px, 350fr) minmax(0, 327fr);
   gap: 23px;
+}
+
+.postalCodeStatus {
+  margin: -4px 0 0;
+  color: var(--color-gray);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.postalCodeStatus[data-status="error"],
+.postalCodeStatus[data-status="not-found"] {
+  color: var(--color-error);
 }
 
 .formFooter {
@@ -158,14 +170,54 @@
   }
 }
 
-/* Sin espacio para el rail de pasos, la tarjeta ocupa todo el ancho. */
+/* Sin espacio para el rail vertical, el seguimiento de los pasos pasa a una
+   barra horizontal encima de la tarjeta: nunca desaparece. */
 @media (max-width: 1280px) {
   .onboarding {
     grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
 
   .stepper {
-    display: none;
+    padding: 0;
+  }
+
+  .stepList {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .step {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Conector horizontal: del punto de un paso al del siguiente. */
+  .step:not(:last-child)::after {
+    top: 7px;
+    right: 0;
+    left: 20px;
+    width: auto;
+    height: 6px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .stepDot,
+  .step[data-status="current"] .stepDot {
+    width: 20px;
+    height: 20px;
+  }
+
+  .stepLabel {
+    width: 100%;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

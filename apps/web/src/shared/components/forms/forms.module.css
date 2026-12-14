@@ -181,7 +181,7 @@
 
 .choice:has(input:checked) {
   border-color: var(--color-green);
-  background: color-mix(in srgb, var(--color-lime) 40%, var(--color-white));
+  background: var(--color-lime-soft);
 }
 
 @media (max-width: 1100px) {

@@ -4,12 +4,12 @@ import { Search } from "lucide-react";
 
 import { SelectField } from "@/shared/components/forms/SelectField";
 import { TextField } from "@/shared/components/forms/TextField";
-
 import {
   METHOD_OPTIONS,
   PAYMENT_STATUS_OPTIONS,
   PERIOD_OPTIONS,
-} from "../constants/movements";
+} from "@/shared/constants/movements";
+
 import styles from "../movements.module.css";
 
 type MovementsToolbarProps = {

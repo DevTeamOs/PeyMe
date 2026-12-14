@@ -1,10 +1,9 @@
 /* Consultar movimientos: resumen de cobros, filtros y tabla. */
 
 .screen {
-  --rule: color-mix(in srgb, var(--color-gray) 30%, var(--color-white));
-  /* Misma tonalidad que --color-surface, pero opaca: la franja de títulos se
-     pega arriba y no debe transparentar los renglones al desplazar. */
-  --strip: color-mix(in srgb, var(--color-gray) 11%, var(--color-white));
+  /* Misma superficie que los círculos de las ganancias, opaca: la franja de
+     títulos se pega arriba y no debe transparentar los renglones al desplazar. */
+  --strip: var(--color-kpi-circle);
 
   display: flex;
   flex-direction: column;
@@ -25,22 +24,22 @@
   white-space: nowrap;
 }
 
-/* --- Resumen --- */
+/* --- Resumen: una tarjeta por cifra, alineadas horizontalmente --- */
 
 .summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  padding: 52px 20px;
-  border-radius: 14px;
-  background: var(--color-white);
+  gap: 30px;
 }
 
-.kpi {
+.kpiCard {
   display: flex;
   align-items: center;
   gap: 16px;
   min-width: 0;
+  padding: 30px 24px;
+  border-radius: 14px;
+  background: var(--color-white);
 }
 
 .kpiIcon {
@@ -51,7 +50,7 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-surface) 55%, var(--color-white));
+  background: var(--color-kpi-circle);
   color: var(--color-gray);
 }
 
@@ -94,11 +93,11 @@
 }
 
 .periodFilter {
-  width: 150px;
+  width: 176px;
 }
 
 .methodFilter {
-  width: 112px;
+  width: 208px;
 }
 
 .toolbar .filter {
@@ -194,7 +193,7 @@
 }
 
 .table tbody tr + tr td {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--color-rule);
 }
 
 /* Un cobro cancelado se muestra atenuado: no suma a la ganancia. */
@@ -235,9 +234,8 @@
 }
 
 @media (max-width: 1280px) {
-  .summary {
-    gap: 24px;
-    padding: 32px 20px;
+  .kpiCard {
+    padding: 24px 20px;
   }
 }
 
@@ -250,8 +248,7 @@
 
   .summary {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding: 24px 20px;
+    gap: 16px;
   }
 
   .toolbar {

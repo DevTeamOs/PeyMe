@@ -1,31 +1,62 @@
 @import "tailwindcss";
 
+/*
+ * Paleta del diseño. Cada color vive aquí con su valor exacto para que ninguna
+ * pantalla tenga que mezclar tonos por su cuenta ni aplicar opacidades dos veces.
+ */
 :root {
+  --font-sans: var(--font-inter);
+  --color-white: #ffffff;
   --color-black: #000000;
   --color-ink: #1d1d1d;
   --color-gray: #737470;
+
+  /* Fondo de las pantallas del workspace. */
+  --color-canvas: #f8f8f8;
+  /* Marca: panel de login y registro. */
   --color-lime: #c2ee53;
+  /* Acento: barra de la pestaña seleccionada y textos de apoyo. */
   --color-green: #a7c658;
-  --color-password-low: #ED5353;
-  --color-password-medium: #EDE353;
-  --color-password-high: #91ED53;
+  /* Cualquier botón de acción. */
+  --color-action: #afce5d;
+
+  /* Líneas divisorias. */
+  --color-rule: #bdbdbd;
+  /* Bordes de los recuadros: #BDBDBD al 50%. */
+  --color-box-border: rgb(189 189 189 / 50%);
+  /* Fondo de la pestaña seleccionada de la barra lateral: #C4F842 al 40%. */
+  --color-tab-selected: rgb(196 248 66 / 40%);
+  /* Círculos de las ganancias en consultar movimientos. */
+  --color-kpi-circle: #f5f5f5;
+  /* Recuadro de notificaciones de la barra superior. */
+  --color-notification-surface: #fafffa;
+  --color-notification-border: #e9f2e9;
+  /* Degradado de las iniciales del usuario y de los badges. */
+  --gradient-green: linear-gradient(135deg, #cbed72, #a8c758);
+  /* Tintes del sistema sin color-mix: lima y verde sobre blanco. */
+  --color-lime-soft: #e7f8ba;
+  --color-green-soft: #c9dd9b;
+
+  /* Estados de la contraseña y de la venta. */
+  --color-password-low: #ed5353;
+  --color-password-medium: #ede353;
+  --color-password-high: #91ed53;
   --color-error: var(--color-password-low);
-  --color-surface: rgb(115 116 112 / 11%);
-  --color-outline: rgb(115 116 112 / 42%);
-  --color-muted: rgb(115 116 112 / 45%);
-  --color-focus: rgb(167 198 88 / 30%);
-  /* Estado seleccionado (#A7C658) y subrayado de texto (#66C4F8 al 26%). */
-  --color-selected: var(--color-green);
-  --color-underline: #66c4f842;
-  /* Superficie tenue de chips y botones de icono. */
-  --color-surface-tint: #e9f2e9;
-  /* Etiquetas de estado de las ventas. */
   --color-badge-accepted: #e7fcb3;
   --color-badge-denied: #fcfab3;
   --color-badge-error: #fcb3b3;
-  /* Verde de las acciones: botones y folio seleccionado. */
-  --color-action: #afce5d;
-  --background: var(--color-surface);
+
+  /* Superficie tenue de chips y botones de icono. */
+  --color-surface-tint: #e9f2e9;
+  --color-muted: rgb(115 116 112 / 45%);
+  --color-focus: rgb(167 198 88 / 30%);
+  /* Subrayado de texto (#66C4F8 al 26%). */
+  --color-underline: #66c4f842;
+
+  /* Alias con el nombre anterior: borde de recuadros y controles. */
+  --color-outline: var(--color-box-border);
+
+  --background: var(--color-canvas);
   --foreground: var(--color-ink);
   color-scheme: light;
 }
@@ -42,10 +73,17 @@
   box-sizing: border-box;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 html {
   min-height: 100%;
   margin: 0;
-  background: var(--color-surface);
+  background: var(--color-canvas);
 }
 
 /* Texto base del producto: Inter 400 a 18px. */

@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-import { NavBar } from "@/shared/components/navigation/NavBar";
-import { NavBarTitleProvider } from "@/shared/components/navigation/NavBarTitle";
+import { Sidebar } from "@/shared/components/navigation/Sidebar";
 import { Topbar } from "@/shared/components/navigation/Topbar";
-
-import styles from "./workspace.module.css";
+import { TopbarTitleProvider } from "@/shared/components/navigation/TopbarTitle";
+import styles from "@/shared/layouts/workspace.module.css";
 
 export default function WorkspaceLayout({
   children,
@@ -12,14 +11,14 @@ export default function WorkspaceLayout({
   children: ReactNode;
 }) {
   return (
-    <NavBarTitleProvider>
+    <TopbarTitleProvider>
       <div className={styles.workspace}>
-        <Topbar />
+        <Sidebar />
         <div className={styles.main}>
-          <NavBar />
+          <Topbar />
           <main className={styles.content}>{children}</main>
         </div>
       </div>
-    </NavBarTitleProvider>
+    </TopbarTitleProvider>
   );
 }

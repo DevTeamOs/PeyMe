@@ -1,5 +1,7 @@
-import { SALE_STATUS_LABELS } from "../constants/sales";
-import type { SaleStatus } from "../types/sale";
+import type { SaleStatus } from "@payme/contracts";
+
+import { SALE_STATUS_LABELS } from "@/shared/constants/sales";
+
 import styles from "../points-of-sale.module.css";
 
 type StatusBadgeProps = {

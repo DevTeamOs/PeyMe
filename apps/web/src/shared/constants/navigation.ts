@@ -32,3 +32,17 @@ export const WORKSPACE_NAVIGATION: readonly NavigationItem[] = [
     icon: ListChevronsUpDown,
   },
 ];
+
+/**
+ * Título que la barra superior muestra para cada ruta.
+ * Va de la ruta más específica a la más general: la primera coincidencia gana.
+ */
+export const WORKSPACE_PAGE_TITLES: readonly {
+  readonly path: string;
+  readonly title: string;
+}[] = [
+  { path: "/points-of-sale", title: "Ventas por caja u orden" },
+  { path: "/businesses/new", title: "Crear negocio" },
+  { path: "/movements", title: "Consultar movimientos" },
+  { path: "/dashboard", title: "Dashboard" },
+];

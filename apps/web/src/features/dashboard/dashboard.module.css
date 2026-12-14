@@ -1,0 +1,434 @@
+/* Dashboard: resumen del día, últimos movimientos y accesos. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  /* El contenido del workspace tiene 48px de padding; la referencia usa 40. */
+  margin: -8px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+  align-items: start;
+  gap: 30px;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-width: 0;
+}
+
+/* --- Tarjeta base de los bloques --- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-box-border);
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 0;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.movementsCardTitle {
+  font-size: 1.25rem;
+}
+
+.cardLink {
+  flex: 0 0 auto;
+  color: var(--color-ink);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.cardLink:hover {
+  text-decoration-color: var(--color-green);
+}
+
+.cardLink:focus-visible,
+.attentionLink:focus-visible,
+.quickActionButton:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* --- Resumen del día --- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7%;
+  padding: 28px 20px 20px;
+}
+
+.kpi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 86px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--color-kpi-circle);
+}
+
+.kpiIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.kpiText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kpiLabel {
+  color: var(--color-gray);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.kpiValue {
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* --- Últimos movimientos --- */
+
+/* En pantallas angostas la tabla se desplaza en horizontal antes que recortar
+   el importe de los movimientos. */
+.tableScroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.movementsTable {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+}
+
+.movementsTable th {
+  padding: 9px 22px;
+  background: var(--color-kpi-circle);
+  color: var(--color-gray);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.movementsTable td {
+  padding: 12px 22px;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.movementsTable tbody tr + tr td {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Un cobro cancelado se atenúa: no suma a la ganancia. */
+.movementsTable tbody tr[data-status="cancelled"] td {
+  color: var(--color-gray);
+}
+
+.movementDate {
+  display: block;
+}
+
+.movementTime {
+  display: block;
+  color: var(--color-gray);
+  font-size: 0.875rem;
+}
+
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.emptyText {
+  margin: 0;
+  padding: 28px 24px 32px;
+  color: var(--color-gray);
+  font-size: 1rem;
+}
+
+/* --- Ventas que requieren atención --- */
+
+.attentionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0 16px 16px;
+  list-style: none;
+}
+
+.attentionItem {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-box-border);
+  border-radius: 9px;
+}
+
+.attentionIcon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--color-ink);
+}
+
+.attentionIcon[data-status="denied"] {
+  background: var(--color-badge-denied);
+}
+
+.attentionIcon[data-status="error"] {
+  background: var(--color-badge-error);
+}
+
+.attentionText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.attentionLabel {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attentionDescription {
+  overflow: hidden;
+  color: var(--color-gray);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attentionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.attentionLink:hover {
+  text-decoration-color: var(--color-green);
+}
+
+.attentionNote {
+  margin: 6px 0 0;
+  color: var(--color-gray);
+  font-size: 0.6875rem;
+}
+
+/* --- Acceso rápido --- */
+
+.quickAction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+
+.quickActionButton {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-box-border);
+  border-radius: 9px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.quickActionButton:hover:not(:disabled) {
+  border-color: var(--color-green);
+  background: var(--color-notification-surface);
+}
+
+.quickActionButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.quickActionIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-surface-tint);
+  color: var(--color-gray);
+}
+
+.quickActionCopy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.quickActionLabel {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quickActionText {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 0.625rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quickActionArrow {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 21px;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--color-action);
+  color: var(--color-white);
+}
+
+.quickActionButton:disabled .quickActionArrow {
+  background: var(--color-muted);
+}
+
+@media (max-width: 1280px) {
+  .kpis {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .screen {
+    margin: 0;
+    gap: 20px;
+  }
+
+  .columns,
+  .aside {
+    gap: 20px;
+  }
+
+  .cardHeader {
+    padding: 18px 20px 0;
+  }
+
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 20px 20px;
+  }
+
+  .movementsTable th,
+  .movementsTable td {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .attentionList {
+    padding: 0 20px 20px;
+  }
+
+  .quickAction {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .movementsTable {
+    min-width: 430px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardLink,
+  .quickActionButton {
+    transition: none;
+  }
+}

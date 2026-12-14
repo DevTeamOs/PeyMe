@@ -9,6 +9,7 @@ type OnboardingStepperProps = {
 /**
  * Progreso del alta: cada paso con su punto y su etiqueta. El paso actual va
  * con anillo, los completados sólidos y los pendientes atenuados.
+ * En pantallas angostas el mismo seguimiento se acomoda en horizontal.
  */
 export function OnboardingStepper({ currentStepId }: OnboardingStepperProps) {
   const currentIndex = ONBOARDING_STEPS.findIndex(
@@ -34,7 +35,9 @@ export function OnboardingStepper({ currentStepId }: OnboardingStepperProps) {
               key={step.id}
             >
               <span aria-hidden="true" className={styles.stepDot} />
-              <span className={styles.stepLabel}>{step.label}</span>
+              <span className={styles.stepLabel} title={step.label}>
+                {step.label}
+              </span>
             </li>
           );
         })}

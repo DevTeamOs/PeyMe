@@ -3,7 +3,11 @@ const CURRENCY_FORMAT = new Intl.NumberFormat("es-MX", {
   style: "currency",
 });
 
-/** Importe en pesos con el formato de la aplicación. */
-export function formatCurrency(amount: number) {
-  return CURRENCY_FORMAT.format(amount);
+/**
+ * Importe con el formato de la aplicación.
+ * Los importes se guardan en centavos (enteros) para no arrastrar errores de
+ * redondeo al sumar totales; aquí se convierten a pesos solo para mostrarlos.
+ */
+export function formatCurrency(amountInCents: number) {
+  return CURRENCY_FORMAT.format(amountInCents / 100);
 }

@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 
-import { MOVEMENTS } from "../constants/movements";
 import {
   filterMovements,
   getAcceptedTotal,
   getAverageTicket,
-} from "../utils/movements";
+} from "@/shared/utils/movements";
+
+import { useMovements } from "../hooks/useMovements";
 import styles from "../movements.module.css";
 
 import { MovementsSummary } from "./MovementsSummary";
@@ -19,14 +20,15 @@ import { MovementsToolbar } from "./MovementsToolbar";
  * Los importes del resumen se recalculan con los filtros activos.
  */
 export function MovementsView() {
+  const movements = useMovements();
   const [status, setStatus] = useState("all");
   const [period, setPeriod] = useState("all");
   const [method, setMethod] = useState("all");
   const [search, setSearch] = useState("");
 
-  const movements = useMemo(
-    () => filterMovements(MOVEMENTS, { method, period, search, status }),
-    [method, period, search, status],
+  const visibleMovements = useMemo(
+    () => filterMovements(movements, { method, period, search, status }),
+    [method, movements, period, search, status],
   );
 
   const resetFilters = () => {
@@ -37,12 +39,10 @@ export function MovementsView() {
   };
 
   return (
-    <section className={styles.screen}>
-      <h1 className={styles.srOnly}>Consultar movimientos</h1>
-
+    <section aria-label="Consultar movimientos" className={styles.screen}>
       <MovementsSummary
-        average={getAverageTicket(movements)}
-        total={getAcceptedTotal(movements)}
+        averageInCents={getAverageTicket(visibleMovements)}
+        totalInCents={getAcceptedTotal(visibleMovements)}
       />
 
       <MovementsToolbar
@@ -56,7 +56,10 @@ export function MovementsView() {
         status={status}
       />
 
-      <MovementsTable movements={movements} onResetFilters={resetFilters} />
+      <MovementsTable
+        movements={visibleMovements}
+        onResetFilters={resetFilters}
+      />
     </section>
   );
 }
