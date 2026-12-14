@@ -1,3 +1,3 @@
 //index.ts
 
-import { ValidationError, EmailAlreadyRegisteredError } from "../../domain/exceptions/user.errors.js";
+export { ValidationError, EmailAlreadyRegisteredError } from "./user.errors.js";

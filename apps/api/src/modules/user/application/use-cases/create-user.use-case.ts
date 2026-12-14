@@ -1,7 +1,7 @@
 //create-user.use-case.ts
-import { scryptSync, randomBytes } from "node:crypto";
 import { User } from "../../domain/user.entity.js";
 import { UserRepository } from "../ports/outbound/user.repository.js";
+import type { PasswordHasher } from "../ports/outbound/password-hasher.js";
 import { ValidationError } from "../../domain/exceptions/user.errors.js";
 
 export interface CreateUserCommand {
@@ -13,7 +13,10 @@ export interface CreateUserCommand {
 }
 
 export class CreateUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly passwordHasher: PasswordHasher
+  ) {}
 
   async execute(command: CreateUserCommand): Promise<User> {
     const nombres = command.nombres?.trim();
@@ -29,10 +32,7 @@ export class CreateUserUseCase {
       throw new ValidationError("La contraseña debe tener al menos 8 caracteres");
     }
 
-    // Hash seguro con scrypt nativo de Node.js (salt:hash)
-    const salt = randomBytes(16).toString("hex");
-    const derivedKey = scryptSync(password, salt, 64).toString("hex");
-    const passwordHash = `${salt}:${derivedKey}`;
+    const passwordHash = await this.passwordHasher.hash(password);
 
     return this.userRepository.create({
       nombres,

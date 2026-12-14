@@ -30,7 +30,7 @@ export class PgUserRepository implements UserRepository {
     const query = `
       SELECT usuario_id, created_at, nombres, apellidos, email, whatsapp
       FROM public.usuarios
-      WHERE user_id = $1
+      WHERE usuario_id = $1
     `;
     const result = await pool.query(query, [id]);
 
