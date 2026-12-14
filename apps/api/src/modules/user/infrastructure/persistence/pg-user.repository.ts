@@ -6,20 +6,29 @@
 import { pool } from "../../../../shared/infrastructure/database/supabase/db.js";
 import { CreateUserInput, UserRepository } from "../../application/ports/outbound/user.repository.js";
 import type { User } from "../../domain/user.entity.js";
+import { EmailAlreadyRegisteredError } from "../../domain/exceptions/user.errors.js";
 
 interface UsuarioRow {
-  user_id: string;
+  usuario_id: string;
   created_at: Date;
   nombres: string;
   apellidos: string;
-  email: string[];
+  email: string;
   whatsapp: string | null;
+}
+
+function getPgErrorCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const err = error as { code?: unknown; cause?: { code?: unknown } };
+  if (typeof err.code === "string") return err.code;
+  if (err.cause && typeof err.cause.code === "string") return err.cause.code;
+  return undefined;
 }
 
 export class PgUserRepository implements UserRepository {
   async findById(id: string): Promise<User | null> {
     const query = `
-      SELECT user_id, created_at, nombres, apellidos, email, whatsapp
+      SELECT usuario_id, created_at, nombres, apellidos, email, whatsapp
       FROM public.usuarios
       WHERE user_id = $1
     `;
@@ -29,11 +38,11 @@ export class PgUserRepository implements UserRepository {
 
     const row = result.rows[0];
     return {
-      id: row.user_id,
+      id: row.usuario_id,
       createdAt: row.created_at,
       nombres: row.nombres,
       apellidos: row.apellidos,
-      emails: row.email ?? [],
+      emails: row.email,
       whatsapp: row.whatsapp ?? null,
     };
   }
@@ -42,7 +51,7 @@ export class PgUserRepository implements UserRepository {
     const query = `
       INSERT INTO public.usuarios (nombres, apellidos, email, whatsapp, password)
       VALUES ($1, $2, $3, $4, $5)
-      RETURNING user_id, created_at, nombres, apellidos, email, whatsapp
+      RETURNING usuario_id, created_at, nombres, apellidos, email, whatsapp
     `;
     const values = [
       input.nombres,
@@ -52,16 +61,23 @@ export class PgUserRepository implements UserRepository {
       input.passwordHash,
     ];
 
-    const result = await pool.query(query, values);
-    const row = result.rows[0];
+    try {
+      const result = await pool.query(query, values);
+      const row = result.rows[0];
 
-    return {
-      id: row.user_id,
-      createdAt: row.created_at,
-      nombres: row.nombres,
-      apellidos: row.apellidos,
-      emails: row.email ?? [],
-      whatsapp: row.whatsapp ?? null,
-    };
+      return {
+        id: row.usuario_id,
+        createdAt: row.created_at,
+        nombres: row.nombres,
+        apellidos: row.apellidos,
+        emails: row.email,
+        whatsapp: row.whatsapp ?? null,
+      };
+    } catch (error: unknown) {
+      if (getPgErrorCode(error) === "23505") {
+        throw new EmailAlreadyRegisteredError();
+      }
+      throw error;
+    }
   }
 }

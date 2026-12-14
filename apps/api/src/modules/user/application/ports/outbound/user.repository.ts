@@ -8,7 +8,7 @@ import { User } from "../../../domain/user.entity.js";
 export interface CreateUserInput {
   nombres: string;
   apellidos: string;
-  emails: string[];
+  emails: string;
   whatsapp: string | null;
   passwordHash: string;
 }

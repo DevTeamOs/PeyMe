@@ -5,6 +5,7 @@
 
 import { GetUserByIdUseCase } from "../../application/use-cases/get-user-by-id.use-case.js";
 import { CreateUserUseCase, CreateUserCommand } from "../../application/use-cases/create-user.use-case.js";
+import { EmailAlreadyRegisteredError, ValidationError } from "../../domain/exceptions/user.errors.js";
 
 export class UserController {
   constructor(
@@ -13,19 +14,30 @@ export class UserController {
   ) {}
 
   async getById(id: string) {
-    const user = await this.getUserByIdUseCase.execute(id);
+    try {
+      const user = await this.getUserByIdUseCase.execute(id);
 
-    if (!user) {
+      if (!user) {
+        return {
+          status: 404,
+          body: { message: "Usuario no encontrado" },
+        };
+      }
+
       return {
-        status: 404,
-        body: { message: "Usuario no encontrado" },
+        status: 200,
+        body: { data: user },
       };
-    }
+    } catch (error: unknown) {
+      if (error instanceof ValidationError) {
+        return {
+          status: 400,
+          body: { message: error.message },
+        };
+      }
 
-    return {
-      status: 200,
-      body: { data: user },
-    };
+      throw error;
+    }
   }
 
   async create(body: CreateUserCommand) {
@@ -35,19 +47,18 @@ export class UserController {
         status: 201,
         body: { data: user },
       };
-    } catch (error: any) {
-      if (error instanceof Error && error.message.startsWith("VALIDATION_ERROR:")) {
+    } catch (error: unknown) {
+      if (error instanceof ValidationError) {
         return {
           status: 400,
-          body: { message: error.message.replace("VALIDATION_ERROR: ", "") },
+          body: { message: error.message },
         };
       }
 
-      // Código 23505 en PostgreSQL indica violación de restricción UNIQUE (ej. correo ya registrado)
-      if (error?.code === "23505") {
+      if (error instanceof EmailAlreadyRegisteredError) {
         return {
           status: 409,
-          body: { message: "El correo electrónico ya está registrado" },
+          body: { message: error.message },
         };
       }
 

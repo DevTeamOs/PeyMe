@@ -1,11 +1,13 @@
+//create-user.use-case.ts
 import { scryptSync, randomBytes } from "node:crypto";
 import { User } from "../../domain/user.entity.js";
 import { UserRepository } from "../ports/outbound/user.repository.js";
+import { ValidationError } from "../../domain/exceptions/user.errors.js";
 
 export interface CreateUserCommand {
   nombres: string;
   apellidos: string;
-  email: string | string[];
+  email: string;
   whatsapp?: string | null;
   password: string;
 }
@@ -16,22 +18,15 @@ export class CreateUserUseCase {
   async execute(command: CreateUserCommand): Promise<User> {
     const nombres = command.nombres?.trim();
     const apellidos = command.apellidos?.trim();
+    const email = command.email?.trim().toLowerCase();
     const password = command.password;
 
-    if (!nombres || !apellidos || !password) {
-      throw new Error("VALIDATION_ERROR: Nombres, apellidos y contraseña son obligatorios");
+    if (!nombres || !apellidos || !email || !password) {
+      throw new ValidationError("Nombres, apellidos, correo y contraseña son obligatorios");
     }
 
     if (password.length < 8) {
-      throw new Error("VALIDATION_ERROR: La contraseña debe tener al menos 8 caracteres");
-    }
-
-    const emails = Array.isArray(command.email)
-      ? command.email.map((e) => e.trim().toLowerCase()).filter(Boolean)
-      : [command.email?.trim().toLowerCase()].filter(Boolean);
-
-    if (emails.length === 0) {
-      throw new Error("VALIDATION_ERROR: Debe proporcionar al menos un correo válido");
+      throw new ValidationError("La contraseña debe tener al menos 8 caracteres");
     }
 
     // Hash seguro con scrypt nativo de Node.js (salt:hash)
@@ -42,7 +37,7 @@ export class CreateUserUseCase {
     return this.userRepository.create({
       nombres,
       apellidos,
-      emails,
+      emails: email,
       whatsapp: command.whatsapp?.trim() || null,
       passwordHash,
     });
