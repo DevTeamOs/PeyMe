@@ -215,7 +215,8 @@ packages/contracts/src/
 ├── business/
 ├── payment/
 ├── point-of-sale/
-└── transaction/
+├── transaction/
+└── user/
 ```
 
 ---

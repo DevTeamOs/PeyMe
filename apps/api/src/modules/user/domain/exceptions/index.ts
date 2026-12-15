@@ -1,3 +1,8 @@
 //index.ts
 
-export { ValidationError, EmailAlreadyRegisteredError } from "./user.errors.js";
+export {
+  ValidationError,
+  EmailAlreadyRegisteredError,
+  WhatsAppAlreadyRegisteredError,
+  InvalidCredentialsError,
+} from "./user.errors.js";
