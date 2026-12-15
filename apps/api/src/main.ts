@@ -6,12 +6,15 @@
 import { env } from "./config/env.js";
 import http from "node:http";
 import { createUserModule } from "./composition/user-module.js";
+import { createBusinessModule } from "./composition/business-module.js";
 import { handleCors } from "./shared/presentation/http/middleware/cors.js";
 import { handleAuthRoutes } from "./modules/user/presentation/http/routes/auth.routes.js";
 import { handleUserRoutes } from "./modules/user/presentation/http/routes/user.routes.js";
+import { handleBusinessRoutes } from "./modules/business/presentation/http/routes/business.routes.js";
 
 async function main() {
   const { userController, authController, authenticate } = createUserModule(env.jwtSecret);
+  const { businessController } = createBusinessModule();
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -36,6 +39,16 @@ async function main() {
 
       const handledUser = await handleUserRoutes(req, res, userController, authenticate);
       if (handledUser) {
+        return;
+      }
+
+      const handledBusiness = await handleBusinessRoutes(
+        req,
+        res,
+        businessController,
+        authenticate
+      );
+      if (handledBusiness) {
         return;
       }
 

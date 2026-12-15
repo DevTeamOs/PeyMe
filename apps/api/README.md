@@ -27,6 +27,9 @@ El front se conecta a esta API por HTTP (nunca directo a la DB). Los tipos reque
 | `GET /auth/me` | Bearer | Usuario autenticado actual |
 | `POST /auth/logout` | Bearer | Cierre de sesión (stateless: el front descarta el token) |
 | `GET /users/:id` | Bearer | Un usuario; solo el propio (`403` si es otro) |
+| `POST /businesses` | Bearer | Registro de un negocio del usuario autenticado |
+| `GET /businesses?nombre=...` | Bearer | Busca los negocios propios por nombre (parcial); sin `nombre` lista todos |
+| `GET /businesses/:id` | Bearer | Un negocio propio (`404` si no existe o es de otro usuario) |
 
 ### Registro — `POST /users`
 
@@ -52,6 +55,24 @@ El front se conecta a esta API por HTTP (nunca directo a la DB). Los tipos reque
 
 Respuesta `200`: `{ "data": { "accessToken": "…", "tokenType": "Bearer", "expiresIn": 604800, "user": { … } } }`. El token dura 7 días y se envía como `Authorization: Bearer <accessToken>`.
 
+### Negocios — `POST /businesses`
+
+```json
+{ "nombreNegocio": "Panadería María", "tipoNegocio": "Panadería" }
+```
+
+- El dueño (`usuarioId`) se toma del token Bearer; nunca se envía en el body.
+- `nombreNegocio` y `tipoNegocio` son obligatorios (recortados); nombre de 2 a 100 caracteres y tipo hasta 100 caracteres.
+- Respuesta `201`: `{ "data": { "id": "…", "usuarioId": "…", "createdAt": "…", "nombreNegocio": "…", "tipoNegocio": "…" } }`.
+
+### Buscar negocios — `GET /businesses?nombre=panadería`
+
+Respuesta `200`: `{ "data": [ { "id": "…", "usuarioId": "…", "createdAt": "…", "nombreNegocio": "…", "tipoNegocio": "…" } ] }`. La búsqueda es parcial y sin distinguir mayúsculas; solo devuelve negocios del usuario autenticado. Sin `nombre` devuelve todos los propios.
+
+### Obtener negocio — `GET /businesses/:id`
+
+Respuesta `200` con `{ "data": { …BusinessResponse } }`. Si el negocio no existe o pertenece a otro usuario responde `404` con `{ "message": "Negocio no encontrado" }`.
+
 ### Errores
 
 Todos los errores responden `{ "message": "…" }` con estos códigos:
@@ -61,7 +82,7 @@ Todos los errores responden `{ "message": "…" }` con estos códigos:
 | `400` | JSON inválido, campos faltantes o no-texto, email con formato inválido, contraseña que no cumple la política |
 | `401` | Credenciales inválidas en login (mismo mensaje si el correo no existe), token ausente/inválido/expirado |
 | `403` | Token válido pero se consulta otro usuario |
-| `404` | Ruta o usuario no encontrado |
+| `404` | Ruta, usuario o negocio no encontrado (incluye negocio de otro usuario) |
 | `409` | Email o WhatsApp ya registrado |
 | `500` | Error interno del servidor |
 
