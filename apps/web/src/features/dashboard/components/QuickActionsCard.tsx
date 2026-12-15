@@ -16,13 +16,13 @@ export function QuickActionsCard() {
       description: "Actualiza el precio de tus productos",
       icon: DollarSign,
       label: "Cambiar precios",
-      href:"/",
+      href: "/maintenance?feature=prices",
     },
     {
       description: "Consulta la cantidad de tus productos",
       icon: Box,
       label: "Revisar inventario",
-      href: "/" ,
+      href: "/maintenance?feature=inventory",
     },
   ] as const;
 
@@ -51,21 +51,10 @@ export function QuickActionsCard() {
             </>
           );
 
-          return href ? (
+          return (
             <Link className={styles.quickActionButton} href={href} key={label}>
               {contents}
             </Link>
-          ) : (
-            <button
-              aria-label={`${label}, próximamente`}
-              className={styles.quickActionButton}
-              disabled
-              key={label}
-              title="Próximamente"
-              type="button"
-            >
-              {contents}
-            </button>
           );
         })}
       </div>

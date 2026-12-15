@@ -52,6 +52,7 @@
   background: var(--color-notification-surface);
   color: var(--color-ink);
   cursor: pointer;
+  text-decoration: none;
   transition: background-color 150ms ease, color 150ms ease;
 }
 

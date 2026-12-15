@@ -406,17 +406,6 @@
   border-radius: 16px;
 }
 
-.registerNotice {
-  margin: 10px 0 0;
-  color: var(--color-gray);
-  font-size: 0.88rem;
-  text-align: center;
-}
-
-.registerNotice:empty {
-  display: none;
-}
-
 .registerFooter {
   margin: 20px 0 0;
   color: var(--color-muted);

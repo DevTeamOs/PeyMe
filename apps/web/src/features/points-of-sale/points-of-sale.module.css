@@ -99,12 +99,32 @@
 }
 
 .createButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-width: 264px;
   min-height: 43px;
   margin-left: auto;
+  border: 0;
   padding: 0 22px;
   border-radius: 10px;
+  background: var(--color-action);
+  color: var(--color-white);
+  cursor: pointer;
   font-size: 1.125rem;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 150ms ease;
+}
+
+.createButton:hover {
+  filter: brightness(0.95);
+}
+
+.createButton:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 /* --- Cuerpo: historial y detalle --- */

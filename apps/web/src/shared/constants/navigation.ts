@@ -42,7 +42,7 @@ export const WORKSPACE_PAGE_TITLES: readonly {
   readonly title: string;
 }[] = [
   { path: "/points-of-sale", title: "Ventas por caja u orden" },
-  { path: "/businesses/new", title: "Crear negocio" },
+  { path: "/businesses/new", title: "En mantenimiento" },
   { path: "/movements", title: "Consultar movimientos" },
   { path: "/dashboard", title: "Dashboard" },
 ];

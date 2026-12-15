@@ -1,5 +1,11 @@
-import { BusinessOnboardingFlow } from "@/features/business-onboarding/components/BusinessOnboardingFlow";
+import type { Metadata } from "next";
+
+import { MaintenanceView } from "@/features/maintenance/components/MaintenanceView";
+
+export const metadata: Metadata = {
+  title: "En mantenimiento",
+};
 
 export default function CreateBusinessPage() {
-  return <BusinessOnboardingFlow />;
+  return <MaintenanceView feature="Crear negocio" />;
 }

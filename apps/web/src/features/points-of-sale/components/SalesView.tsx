@@ -23,7 +23,6 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(initialStatus);
   const [layout, setLayout] = useState<SalesLayout>("grid");
-  /** `null` con el panel abierto significa una venta nueva sin capturar. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [qrSaleId, setQrSaleId] = useState<string | null>(null);
@@ -41,17 +40,10 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
     setIsDetailsOpen(true);
   };
 
-  /** "Crear venta nueva" abre el panel en blanco, listo para capturar. */
-  const openNewSale = () => {
-    setSelectedId(null);
-    setIsDetailsOpen(true);
-  };
-
   return (
     <section aria-label="Ventas por caja u orden" className={styles.screen}>
       <SalesToolbar
         layout={layout}
-        onCreateSale={openNewSale}
         onLayoutChange={setLayout}
         onSearchChange={setSearch}
         onStatusChange={setStatus}
@@ -78,9 +70,9 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
           )}
         </div>
 
-        {isDetailsOpen ? (
+        {isDetailsOpen && selectedSale ? (
           <SaleDetails
-            key={selectedSale?.id ?? "new-sale"}
+            key={selectedSale.id}
             onClose={() => setIsDetailsOpen(false)}
             onGenerateQr={setQrSaleId}
             sale={selectedSale}

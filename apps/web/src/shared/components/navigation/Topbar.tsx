@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import Link from "next/link";
 
 import { WORKSPACE_USER } from "@/shared/constants/user";
 import type { WorkspaceUser } from "@/shared/types/user";
@@ -12,8 +13,6 @@ import { TopbarTitle } from "./TopbarTitle";
 type TopbarProps = {
   /** Identidad mostrada a la derecha de la barra. */
   user?: WorkspaceUser;
-  /** Acción de la campana. Sin ella el botón queda inerte. */
-  onNotificationsClick?: () => void;
 };
 
 /**
@@ -21,10 +20,7 @@ type TopbarProps = {
  * e identidad del usuario. Vive a la derecha de la barra lateral y comparte su
  * altura de cabecera.
  */
-export function Topbar({
-  user = WORKSPACE_USER,
-  onNotificationsClick,
-}: TopbarProps) {
+export function Topbar({ user = WORKSPACE_USER }: TopbarProps) {
   const initials = getInitials(user.name);
 
   return (
@@ -33,15 +29,14 @@ export function Topbar({
 
       <span aria-hidden="true" className={styles.divider} />
 
-      <button
+      <Link
         aria-label="Notificaciones"
         className={styles.notifications}
-        onClick={onNotificationsClick}
+        href="/maintenance?feature=notifications"
         title="Notificaciones"
-        type="button"
       >
         <Bell aria-hidden="true" size={20} strokeWidth={2} />
-      </button>
+      </Link>
 
       {/* TODO: la identidad es fija hasta conectar la sesión real. */}
       <div className={styles.user}>

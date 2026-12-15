@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import styles from "../auth.module.css";
 import { EyeIcon } from "./EyeIcon";
@@ -17,10 +18,10 @@ const registerFieldIds: Record<RegisterField, string> = {
 };
 
 export function RegisterForm() {
+  const router = useRouter();
   const [values, setValues] = useState({ firstName: "", lastName: "", email: "" });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
   const [errors, setErrors] = useState<Partial<Record<RegisterField, string>>>({});
 
   const requirements = [
@@ -85,7 +86,6 @@ export function RegisterForm() {
     }
 
     setErrors(nextErrors);
-    setNotice("");
 
     const firstInvalidField = (Object.keys(registerFieldIds) as RegisterField[]).find(
       (field) => nextErrors[field],
@@ -95,7 +95,7 @@ export function RegisterForm() {
       return;
     }
 
-    setNotice("El registro estará disponible próximamente.");
+    router.push("/maintenance?feature=registration");
   }
 
   return (
@@ -260,9 +260,6 @@ export function RegisterForm() {
           <button className={`${styles.submitButton} ${styles.registerSubmit}`} type="submit">
             Crear cuenta
           </button>
-          <p className={styles.registerNotice} aria-live="polite">
-            {notice}
-          </p>
         </form>
 
         <p className={styles.registerFooter}>

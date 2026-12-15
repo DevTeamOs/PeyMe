@@ -1,10 +1,10 @@
 "use client";
 
 import { LayoutGrid, LayoutList, Plus, Search } from "lucide-react";
+import Link from "next/link";
 
 import { SelectField } from "@/shared/components/forms/SelectField";
 import { TextField } from "@/shared/components/forms/TextField";
-import { Button } from "@/shared/components/ui/Button";
 import { SALE_STATUS_OPTIONS } from "@/shared/constants/sales";
 
 import styles from "../points-of-sale.module.css";
@@ -18,14 +18,11 @@ type SalesToolbarProps = {
   onStatusChange: (value: string) => void;
   layout: SalesLayout;
   onLayoutChange: (layout: SalesLayout) => void;
-  /** Abre la captura de una venta nueva. */
-  onCreateSale: () => void;
 };
 
 /** Buscador, filtros, forma de ver el historial y alta de una venta nueva. */
 export function SalesToolbar({
   layout,
-  onCreateSale,
   onLayoutChange,
   onSearchChange,
   onStatusChange,
@@ -88,10 +85,13 @@ export function SalesToolbar({
         </button>
       </div>
 
-      <Button className={styles.createButton} onClick={onCreateSale} size="sm">
+      <Link
+        className={styles.createButton}
+        href="/maintenance?feature=sales"
+      >
         Crear venta nueva
         <Plus aria-hidden="true" size={18} strokeWidth={2} />
-      </Button>
+      </Link>
     </div>
   );
 }
