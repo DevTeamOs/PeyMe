@@ -1,10 +1,9 @@
 // Contratos HTTP (request/response) compartidos entre apps/web y apps/api.
-// Exporta aquí cada contexto: auth, business, payment, point-of-sale, transaction.
+// Exporta aquí cada contexto: auth, business, payment, point-of-sale, transaction, user.
 
-export { SALE_STATUSES, type SaleStatus } from "./point-of-sale/sale";
-export {
-  MOVEMENT_STATUSES,
-  PAYMENT_METHODS,
-  type MovementStatus,
-  type PaymentMethod,
-} from "./transaction/movement";
+export interface ApiErrorResponse {
+  message: string;
+}
+
+export * from "./user/user.contracts.js";
+export * from "./auth/auth.contracts.js";
