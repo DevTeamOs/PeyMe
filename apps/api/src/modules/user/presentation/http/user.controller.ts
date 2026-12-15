@@ -4,8 +4,14 @@
  */
 
 import { GetUserByIdUseCase } from "../../application/use-cases/get-user-by-id.use-case.js";
-import { CreateUserUseCase, CreateUserCommand } from "../../application/use-cases/create-user.use-case.js";
-import { EmailAlreadyRegisteredError, ValidationError } from "../../domain/exceptions/user.errors.js";
+import { CreateUserUseCase } from "../../application/use-cases/create-user.use-case.js";
+import { toUserResponse } from "./presenters/user.presenter.js";
+import { validateCreateUserRequest } from "./validation.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
+import {
+  EmailAlreadyRegisteredError,
+  WhatsAppAlreadyRegisteredError,
+} from "../../domain/exceptions/user.errors.js";
 
 export class UserController {
   constructor(
@@ -13,7 +19,14 @@ export class UserController {
     private readonly createUserUseCase: CreateUserUseCase
   ) {}
 
-  async getById(id: string) {
+  async getById(id: string, authenticatedUserId: string) {
+    if (id !== authenticatedUserId) {
+      return {
+        status: 403,
+        body: { message: "No tienes permiso para ver este usuario" },
+      };
+    }
+
     try {
       const user = await this.getUserByIdUseCase.execute(id);
 
@@ -26,7 +39,7 @@ export class UserController {
 
       return {
         status: 200,
-        body: { data: user },
+        body: { data: toUserResponse(user) },
       };
     } catch (error: unknown) {
       if (error instanceof ValidationError) {
@@ -40,12 +53,13 @@ export class UserController {
     }
   }
 
-  async create(body: CreateUserCommand) {
+  async create(body: unknown) {
     try {
-      const user = await this.createUserUseCase.execute(body);
+      const request = validateCreateUserRequest(body);
+      const user = await this.createUserUseCase.execute(request);
       return {
         status: 201,
-        body: { data: user },
+        body: { data: toUserResponse(user) },
       };
     } catch (error: unknown) {
       if (error instanceof ValidationError) {
@@ -55,7 +69,10 @@ export class UserController {
         };
       }
 
-      if (error instanceof EmailAlreadyRegisteredError) {
+      if (
+        error instanceof EmailAlreadyRegisteredError ||
+        error instanceof WhatsAppAlreadyRegisteredError
+      ) {
         return {
           status: 409,
           body: { message: error.message },

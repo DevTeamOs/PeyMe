@@ -1,12 +1,19 @@
 /**
- * Implementación de UserRepository con PostgreSQL (pg): ejecuta la consulta
+ * Implementación de UserRepository con PostgreSQL (pg): ejecuta las consultas
  * sobre public.usuarios y mapea las filas SQL hacia la entidad de dominio User.
  */
 
 import { pool } from "../../../../shared/infrastructure/database/supabase/db.js";
-import { CreateUserInput, UserRepository } from "../../application/ports/outbound/user.repository.js";
+import {
+  CreateUserInput,
+  UserRepository,
+  UserWithPasswordHash,
+} from "../../application/ports/outbound/user.repository.js";
 import type { User } from "../../domain/user.entity.js";
-import { EmailAlreadyRegisteredError } from "../../domain/exceptions/user.errors.js";
+import {
+  EmailAlreadyRegisteredError,
+  WhatsAppAlreadyRegisteredError,
+} from "../../domain/exceptions/user.errors.js";
 
 interface UsuarioRow {
   usuario_id: string;
@@ -15,14 +22,32 @@ interface UsuarioRow {
   apellidos: string;
   email: string;
   whatsapp: string | null;
+  password?: string;
 }
 
-function getPgErrorCode(error: unknown): string | undefined {
+function getPgErrorField(error: unknown, field: "code" | "constraint"): string | undefined {
   if (!error || typeof error !== "object") return undefined;
-  const err = error as { code?: unknown; cause?: { code?: unknown } };
-  if (typeof err.code === "string") return err.code;
-  if (err.cause && typeof err.cause.code === "string") return err.cause.code;
+  const err = error as Record<string, unknown>;
+  if (typeof err[field] === "string") return err[field];
+
+  const cause = err.cause;
+  if (cause && typeof cause === "object") {
+    const causeValue = (cause as Record<string, unknown>)[field];
+    if (typeof causeValue === "string") return causeValue;
+  }
+
   return undefined;
+}
+
+function toUser(row: UsuarioRow): User {
+  return {
+    id: row.usuario_id,
+    createdAt: row.created_at,
+    nombres: row.nombres,
+    apellidos: row.apellidos,
+    email: row.email,
+    whatsapp: row.whatsapp ?? null,
+  };
 }
 
 export class PgUserRepository implements UserRepository {
@@ -32,19 +57,24 @@ export class PgUserRepository implements UserRepository {
       FROM public.usuarios
       WHERE usuario_id = $1
     `;
-    const result = await pool.query(query, [id]);
-
-    if (result.rows.length === 0) return null;
+    const result = await pool.query<UsuarioRow>(query, [id]);
 
     const row = result.rows[0];
-    return {
-      id: row.usuario_id,
-      createdAt: row.created_at,
-      nombres: row.nombres,
-      apellidos: row.apellidos,
-      emails: row.email,
-      whatsapp: row.whatsapp ?? null,
-    };
+    return row ? toUser(row) : null;
+  }
+
+  async findByEmail(email: string): Promise<UserWithPasswordHash | null> {
+    const query = `
+      SELECT usuario_id, created_at, nombres, apellidos, email, whatsapp, password
+      FROM public.usuarios
+      WHERE email = $1
+    `;
+    const result = await pool.query<UsuarioRow>(query, [email]);
+
+    const row = result.rows[0];
+    if (!row) return null;
+
+    return { ...toUser(row), passwordHash: row.password ?? "" };
   }
 
   async create(input: CreateUserInput): Promise<User> {
@@ -56,25 +86,20 @@ export class PgUserRepository implements UserRepository {
     const values = [
       input.nombres,
       input.apellidos,
-      input.emails,
+      input.email,
       input.whatsapp,
       input.passwordHash,
     ];
 
     try {
-      const result = await pool.query(query, values);
-      const row = result.rows[0];
-
-      return {
-        id: row.usuario_id,
-        createdAt: row.created_at,
-        nombres: row.nombres,
-        apellidos: row.apellidos,
-        emails: row.email,
-        whatsapp: row.whatsapp ?? null,
-      };
+      const result = await pool.query<UsuarioRow>(query, values);
+      const row = result.rows[0] as UsuarioRow;
+      return toUser(row);
     } catch (error: unknown) {
-      if (getPgErrorCode(error) === "23505") {
+      if (getPgErrorField(error, "code") === "23505") {
+        if (getPgErrorField(error, "constraint") === "usuarios_whatsapp_key") {
+          throw new WhatsAppAlreadyRegisteredError();
+        }
         throw new EmailAlreadyRegisteredError();
       }
       throw error;

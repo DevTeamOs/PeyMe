@@ -1,3 +1,9 @@
 // Contratos HTTP (request/response) compartidos entre apps/web y apps/api.
-// Exporta aquí cada contexto: auth, business, payment, point-of-sale, transaction.
-export {};
+// Exporta aquí cada contexto: auth, business, payment, point-of-sale, transaction, user.
+
+export interface ApiErrorResponse {
+  message: string;
+}
+
+export * from "./user/user.contracts.js";
+export * from "./auth/auth.contracts.js";

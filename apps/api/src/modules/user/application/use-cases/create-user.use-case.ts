@@ -2,15 +2,10 @@
 import { User } from "../../domain/user.entity.js";
 import { UserRepository } from "../ports/outbound/user.repository.js";
 import type { PasswordHasher } from "../ports/outbound/password-hasher.js";
-import { ValidationError } from "../../domain/exceptions/user.errors.js";
-
-export interface CreateUserCommand {
-  nombres: string;
-  apellidos: string;
-  email: string;
-  whatsapp?: string | null;
-  password: string;
-}
+import type { CreateUserCommand } from "../dto/create-user.dto.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
+import { assertValidEmailFormat } from "../../domain/services/email.policy.js";
+import { assertPasswordPolicy } from "../../domain/services/password.policy.js";
 
 export class CreateUserUseCase {
   constructor(
@@ -28,16 +23,15 @@ export class CreateUserUseCase {
       throw new ValidationError("Nombres, apellidos, correo y contraseña son obligatorios");
     }
 
-    if (password.length < 8) {
-      throw new ValidationError("La contraseña debe tener al menos 8 caracteres");
-    }
+    assertValidEmailFormat(email);
+    assertPasswordPolicy(password);
 
     const passwordHash = await this.passwordHasher.hash(password);
 
     return this.userRepository.create({
       nombres,
       apellidos,
-      emails: email,
+      email,
       whatsapp: command.whatsapp?.trim() || null,
       passwordHash,
     });
