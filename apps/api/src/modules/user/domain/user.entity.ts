@@ -8,6 +8,6 @@ export interface User {
   createdAt: Date;
   nombres: string;
   apellidos: string;
-  emails: string[];
+  email: string;
   whatsapp: string | null;
 }
