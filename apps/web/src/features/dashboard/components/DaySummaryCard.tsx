@@ -3,6 +3,7 @@ import { WORKSPACE_USER } from "@/shared/constants/user";
 
 import { formatCurrency } from "@/shared/utils/currency";
 
+import { useGreeting } from "../hooks/useGreeting";
 import type { DaySummary } from "../utils/dashboard";
 import styles from "../dashboard.module.css";
 
@@ -12,15 +13,7 @@ export function DaySummaryCard({
   profitInCents,
   salesCount,
 }: DaySummary) {
-  const hour = Number(
-    new Intl.DateTimeFormat("es-MX", {
-      hour: "2-digit",
-      hourCycle: "h23",
-      timeZone: "America/Mexico_City",
-    }).format(new Date()),
-  );
-  const greeting =
-    hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+  const greeting = useGreeting();
   const firstName = WORKSPACE_USER.name.trim().split(/\s+/)[0];
   const items = [
     {

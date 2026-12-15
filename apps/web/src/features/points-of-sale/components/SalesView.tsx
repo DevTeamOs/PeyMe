@@ -25,6 +25,7 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
   const [layout, setLayout] = useState<SalesLayout>("grid");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isNewSaleOpen, setIsNewSaleOpen] = useState(false);
   const [qrSaleId, setQrSaleId] = useState<string | null>(null);
 
   const visibleSales = useMemo(
@@ -38,12 +39,25 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
   const openSaleDetails = (saleId: string) => {
     setSelectedId(saleId);
     setIsDetailsOpen(true);
+    setIsNewSaleOpen(false);
+  };
+
+  const openNewSale = () => {
+    setSelectedId(null);
+    setIsDetailsOpen(false);
+    setIsNewSaleOpen(true);
+  };
+
+  const closePanel = () => {
+    setIsDetailsOpen(false);
+    setIsNewSaleOpen(false);
   };
 
   return (
     <section aria-label="Ventas por caja u orden" className={styles.screen}>
       <SalesToolbar
         layout={layout}
+        onCreate={openNewSale}
         onLayoutChange={setLayout}
         onSearchChange={setSearch}
         onStatusChange={setStatus}
@@ -51,7 +65,10 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
         status={status}
       />
 
-      <div className={styles.body} data-details={isDetailsOpen}>
+      <div
+        className={styles.body}
+        data-details={isDetailsOpen || isNewSaleOpen}
+      >
         <div className={styles.cards} data-layout={layout}>
           {visibleSales.length > 0 ? (
             visibleSales.map((sale) => (
@@ -73,10 +90,13 @@ function SalesBoard({ initialStatus }: SalesBoardProps) {
         {isDetailsOpen && selectedSale ? (
           <SaleDetails
             key={selectedSale.id}
-            onClose={() => setIsDetailsOpen(false)}
+            onClose={closePanel}
             onGenerateQr={setQrSaleId}
             sale={selectedSale}
           />
+        ) : null}
+        {isNewSaleOpen ? (
+          <SaleDetails key="new-sale" onClose={closePanel} sale={null} />
         ) : null}
       </div>
 

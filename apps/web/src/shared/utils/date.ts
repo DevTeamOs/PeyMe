@@ -28,6 +28,21 @@ const DATE_KEY_FORMAT = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
 });
 
+const HOUR_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: TIME_ZONE,
+});
+
+/** Saludo según la hora del día en la zona horaria del producto. */
+export function getGreeting(date: Date) {
+  const hour = Number(HOUR_FORMAT.format(date));
+
+  if (hour < 12) return "Buenos días";
+  if (hour < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
+
 /** Clave de día (AAAA-MM-DD) en la zona horaria del producto. */
 export function getDateKey(value: string) {
   return DATE_KEY_FORMAT.format(new Date(value));

@@ -191,6 +191,7 @@ Cada una puede tener:
 | `layouts/` | Estructuras de página |
 | `hooks/` | Hooks genéricos |
 | `lib/api/` | Cliente para llamar al backend |
+| `data/` | Datos de ejemplo mientras la API no está conectada |
 | `constants/`, `types/`, `seo/` | Constantes, tipos y metadatos |
 
 ### Reglas del frontend
