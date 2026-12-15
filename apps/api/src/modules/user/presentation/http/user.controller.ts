@@ -7,9 +7,9 @@ import { GetUserByIdUseCase } from "../../application/use-cases/get-user-by-id.u
 import { CreateUserUseCase } from "../../application/use-cases/create-user.use-case.js";
 import { toUserResponse } from "./presenters/user.presenter.js";
 import { validateCreateUserRequest } from "./validation.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
 import {
   EmailAlreadyRegisteredError,
-  ValidationError,
   WhatsAppAlreadyRegisteredError,
 } from "../../domain/exceptions/user.errors.js";
 

@@ -67,4 +67,4 @@ Todos los errores responden `{ "message": "…" }` con estos códigos:
 
 ## Base de datos
 
-PostgreSQL en Supabase (`public.usuarios` es la tabla del módulo user; ver `db.md` en la raíz y la migración baseline en `supabase/migrations/`).
+PostgreSQL en Supabase (`public.usuarios` es la tabla del módulo user; ver la migración baseline en `supabase/migrations/`).

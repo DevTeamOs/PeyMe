@@ -5,7 +5,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { parseJsonBody } from "../../../../../shared/presentation/http/parse-json-body.js";
 import type { AuthController } from "../auth.controller.js";
-import type { Authenticate } from "../middleware/authenticate.js";
+import type { Authenticate } from "../../../../../shared/presentation/http/middleware/authenticate.js";
 
 export async function handleAuthRoutes(
   req: IncomingMessage,

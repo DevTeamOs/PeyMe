@@ -1,7 +1,7 @@
 /**
- * Middleware de autenticación del módulo user: exige un token Bearer
- * válido y resuelve el usuario_id autenticado. Ante cualquier falla
- * responde 401 y devuelve null (respuesta ya enviada).
+ * Middleware de autenticación común: exige un token Bearer válido y
+ * resuelve el usuario_id autenticado. Ante cualquier falla responde 401
+ * y devuelve null (respuesta ya enviada).
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AccessTokenService } from "../../../application/ports/outbound/access-token-service.js";

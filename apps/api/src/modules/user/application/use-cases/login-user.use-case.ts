@@ -3,11 +3,9 @@ import type { LoginCommand } from "../dto/login-user.dto.js";
 import type { LoginResult } from "../dto/login-result.dto.js";
 import type { UserRepository } from "../ports/outbound/user.repository.js";
 import type { PasswordHasher } from "../ports/outbound/password-hasher.js";
-import type { AccessTokenService } from "../ports/outbound/access-token-service.js";
-import {
-  InvalidCredentialsError,
-  ValidationError,
-} from "../../domain/exceptions/user.errors.js";
+import type { AccessTokenService } from "../../../../shared/application/ports/outbound/access-token-service.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
+import { InvalidCredentialsError } from "../../domain/exceptions/user.errors.js";
 
 // Hash con formato válido (salt:hash en ceros) para verificar igual tiempo
 // cuando el correo no existe y no filtrar existencia por timing.

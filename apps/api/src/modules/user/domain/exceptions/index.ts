@@ -1,7 +1,6 @@
 //index.ts
 
 export {
-  ValidationError,
   EmailAlreadyRegisteredError,
   WhatsAppAlreadyRegisteredError,
   InvalidCredentialsError,

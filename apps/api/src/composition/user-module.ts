@@ -11,7 +11,7 @@ import { GetUserByIdUseCase } from "../modules/user/application/use-cases/get-us
 import { LoginUserUseCase } from "../modules/user/application/use-cases/login-user.use-case.js";
 import { UserController } from "../modules/user/presentation/http/user.controller.js";
 import { AuthController } from "../modules/user/presentation/http/auth.controller.js";
-import { createAuthenticator } from "../modules/user/presentation/http/middleware/authenticate.js";
+import { createAuthenticator } from "../shared/presentation/http/middleware/authenticate.js";
 
 export function createUserModule(jwtSecret: string) {
   const userRepository = new PgUserRepository();

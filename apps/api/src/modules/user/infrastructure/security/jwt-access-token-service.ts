@@ -6,7 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type {
   AccessTokenService,
   IssuedAccessToken,
-} from "../../application/ports/outbound/access-token-service.js";
+} from "../../../../shared/application/ports/outbound/access-token-service.js";
 
 const EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60;
 

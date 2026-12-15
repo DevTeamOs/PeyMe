@@ -45,7 +45,7 @@ function toUser(row: UsuarioRow): User {
     createdAt: row.created_at,
     nombres: row.nombres,
     apellidos: row.apellidos,
-    emails: row.email,
+    email: row.email,
     whatsapp: row.whatsapp ?? null,
   };
 }
@@ -86,7 +86,7 @@ export class PgUserRepository implements UserRepository {
     const values = [
       input.nombres,
       input.apellidos,
-      input.emails,
+      input.email,
       input.whatsapp,
       input.passwordHash,
     ];

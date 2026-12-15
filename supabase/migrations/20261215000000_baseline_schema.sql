@@ -1,4 +1,4 @@
--- Baseline del esquema actual de Supabase (ver db.md en la raíz del repo).
+-- Baseline del esquema actual de Supabase.
 -- Documento el estado existente para poder recrear la DB en entornos nuevos;
 -- es idempotente (IF NOT EXISTS) y NO debe aplicarse sobre el proyecto remoto
 -- actual, donde las tablas ya existen. El orden respeta las FKs:

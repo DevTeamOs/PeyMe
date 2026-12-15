@@ -8,10 +8,8 @@ import { LoginUserUseCase } from "../../application/use-cases/login-user.use-cas
 import { GetUserByIdUseCase } from "../../application/use-cases/get-user-by-id.use-case.js";
 import { toUserResponse } from "./presenters/user.presenter.js";
 import { validateLoginRequest } from "./validation.js";
-import {
-  InvalidCredentialsError,
-  ValidationError,
-} from "../../domain/exceptions/user.errors.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
+import { InvalidCredentialsError } from "../../domain/exceptions/user.errors.js";
 
 export class AuthController {
   constructor(

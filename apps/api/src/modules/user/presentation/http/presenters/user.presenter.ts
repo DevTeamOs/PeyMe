@@ -11,7 +11,7 @@ export function toUserResponse(user: User): UserResponse {
     createdAt: new Date(user.createdAt).toISOString(),
     nombres: user.nombres,
     apellidos: user.apellidos,
-    email: user.emails,
+    email: user.email,
     whatsapp: user.whatsapp,
   };
 }

@@ -77,7 +77,6 @@ modules/payment/
 Detalle de `application/`:
 
 - `use-cases/`: las acciones (crear pago, consultar pago…).
-- `ports/inbound/`: interfaces de los casos de uso.
 - `ports/outbound/`: interfaces de lo que el caso de uso necesita (guardar en base de datos, cobrar con CoDi…).
 - `dto/`: datos que entran y salen de los casos de uso.
 

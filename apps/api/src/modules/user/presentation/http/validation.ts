@@ -1,9 +1,9 @@
 /**
  * Validación de la forma del body HTTP (tipos) antes de invocar los
- * casos de uso. Las reglas de negocio viven en la capa de aplicación.
+ * casos de uso. Las reglas de negocio viven en la capa de dominio.
  */
 import type { CreateUserRequest, LoginRequest } from "@payme/contracts";
-import { ValidationError } from "../../domain/exceptions/user.errors.js";
+import { ValidationError } from "../../../../shared/domain/validation-error.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
