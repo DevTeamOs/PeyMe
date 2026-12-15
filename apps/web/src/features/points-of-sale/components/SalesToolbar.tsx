@@ -1,7 +1,6 @@
 "use client";
 
 import { LayoutGrid, LayoutList, Plus, Search } from "lucide-react";
-import Link from "next/link";
 
 import { SelectField } from "@/shared/components/forms/SelectField";
 import { TextField } from "@/shared/components/forms/TextField";
@@ -18,6 +17,7 @@ type SalesToolbarProps = {
   onStatusChange: (value: string) => void;
   layout: SalesLayout;
   onLayoutChange: (layout: SalesLayout) => void;
+  onCreate: () => void;
 };
 
 /** Buscador, filtros, forma de ver el historial y alta de una venta nueva. */
@@ -28,6 +28,7 @@ export function SalesToolbar({
   onStatusChange,
   search,
   status,
+  onCreate,
 }: SalesToolbarProps) {
   return (
     <div className={styles.toolbar}>
@@ -85,13 +86,14 @@ export function SalesToolbar({
         </button>
       </div>
 
-      <Link
+      <button
         className={styles.createButton}
-        href="/maintenance?feature=sales"
+        onClick={onCreate}
+        type="button"
       >
         Crear venta nueva
         <Plus aria-hidden="true" size={18} strokeWidth={2} />
-      </Link>
+      </button>
     </div>
   );
 }

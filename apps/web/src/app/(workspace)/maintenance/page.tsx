@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { MaintenanceView } from "@/features/maintenance/components/MaintenanceView";
 
@@ -18,7 +19,7 @@ type MaintenancePageProps = {
   searchParams: Promise<{ feature?: string | string[] }>;
 };
 
-export default async function MaintenancePage({
+async function MaintenancePageContent({
   searchParams,
 }: MaintenancePageProps) {
   const { feature } = await searchParams;
@@ -26,5 +27,15 @@ export default async function MaintenancePage({
 
   return (
     <MaintenanceView feature={FEATURES[featureKey ?? ""] ?? "Esta sección"} />
+  );
+}
+
+export default function MaintenancePage({
+  searchParams,
+}: MaintenancePageProps) {
+  return (
+    <Suspense fallback={<MaintenanceView feature="Esta sección" />}>
+      <MaintenancePageContent searchParams={searchParams} />
+    </Suspense>
   );
 }

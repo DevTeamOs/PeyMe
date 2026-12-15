@@ -36,6 +36,7 @@
   /* Tintes del sistema sin color-mix: lima y verde sobre blanco. */
   --color-lime-soft: #e7f8ba;
   --color-green-soft: #c9dd9b;
+  --color-lime-soft-2: #E7FCB3;
 
   /* Estados de la contraseña y de la venta. */
   --color-password-low: #ed5353;

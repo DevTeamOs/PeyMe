@@ -240,7 +240,7 @@
 
 /* Degradado del diseño: #CBED72 → #A8C758. */
 .badge[data-status="accepted"] {
-  background: var(--gradient-green);
+  background: var(--color-lime-soft-2);
 }
 
 .badge[data-status="denied"] {
@@ -280,6 +280,15 @@
 
 .cardItems::-webkit-scrollbar {
   display: none;
+}
+
+/* En lista, los artículos no tienen scroll propio: toda la superficie del
+   historial desplaza el listado principal. */
+.cards[data-layout="list"] .cardItems {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .itemsTable {
@@ -483,21 +492,93 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 18px;
   padding: 48px 24px;
   text-align: center;
 }
 
 .detailsEmptyIcon {
+  width: 84px;
+  height: 84px;
   color: var(--color-gray);
 }
 
 .detailsEmptyText {
-  max-width: 22rem;
+  max-width: 26rem;
   margin: 0;
   color: var(--color-gray);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.newSaleForm {
+  display: block;
+  flex: 0 0 auto;
+  padding: 18px 16px 16px;
+}
+
+.productCodeLabel {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-ink);
   font-size: 1rem;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.productCodeRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(132px, 132px);
+  gap: 10px;
+}
+
+.productCodeHelper {
+  margin: 8px 142px 0 0;
+  color: var(--color-gray);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.productCodeStatus {
+  margin: 12px 142px 0 0;
+  color: var(--color-error);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.productCodeField {
+  position: relative;
+  min-width: 0;
+}
+
+.productCodeField input {
+  height: 43px;
+  padding-right: 42px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.barcodeIcon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--color-gray);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.addProductButton {
+  width: 132px;
+  min-width: 132px;
+  min-height: 43px;
+  padding-inline: 12px;
+  font-size: 1.125rem;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.addProductLabel {
+  white-space: nowrap;
 }
 
 .detailsFooter {
@@ -517,6 +598,14 @@
   color: var(--color-ink);
   font-size: 1.25rem;
   font-weight: 700;
+}
+
+.qrStatus {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: center;
 }
 
 /* --- Modal del QR de cobro --- */
@@ -605,11 +694,17 @@
 @media (min-width: 901px) and (max-width: 1400px) {
   .body[data-details="true"] {
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
   }
 
   .body[data-details="true"]::-webkit-scrollbar {
     display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
   }
 }
 
@@ -629,11 +724,17 @@
 
   .body[data-details="true"] {
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
   }
 
   .body[data-details="true"]::-webkit-scrollbar {
     display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
   }
 
   .toolbar {
@@ -672,6 +773,19 @@
 
   .cards::-webkit-scrollbar {
     display: none;
+  }
+
+  .newSaleForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .productCodeRow {
+    grid-template-columns: minmax(180px, 1fr) 132px;
+  }
+
+  .productCodeHelper,
+  .productCodeStatus {
+    margin-right: 142px;
   }
 }
 
@@ -713,6 +827,21 @@
   }
 }
 
+@media (max-width: 440px) {
+  .productCodeRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .addProductButton {
+    width: 132px;
+  }
+
+  .productCodeHelper,
+  .productCodeStatus {
+    margin-right: 0;
+  }
+}
+
 /* La pantalla aprovecha el alto del viewport y el historial hace scroll interno. */
 @media (min-width: 901px) {
   .screen {
@@ -739,6 +868,23 @@
 
   .details {
     min-height: 0;
+  }
+}
+
+@media (max-height: 680px) {
+  .body[data-details="true"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .body[data-details="true"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
   }
 }
 
