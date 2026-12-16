@@ -3,6 +3,9 @@ import { Suspense } from "react";
 
 import { MaintenanceView } from "@/features/maintenance/components/MaintenanceView";
 
+// SessionGate no dibuja la página hasta comprobar la sesión.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "En mantenimiento",
 };
@@ -11,7 +14,6 @@ const FEATURES: Record<string, string> = {
   inventory: "Revisar inventario",
   notifications: "Notificaciones",
   prices: "Cambiar precios",
-  registration: "Crear cuenta",
   sales: "Crear venta",
 };
 

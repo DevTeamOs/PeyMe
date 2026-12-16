@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
+
+import { toErrorMessage } from "@/shared/lib/api/client";
+
 import styles from "../auth.module.css";
+import { login, registerUser, useRedirectWhenLoggedIn } from "../hooks/useAuth";
 import { EyeIcon } from "./EyeIcon";
 import {
   getRegisterFieldError,
+  PASSWORD_RULES,
   type RegisterField,
 } from "../utils/validation";
 
@@ -19,20 +24,30 @@ const registerFieldIds: Record<RegisterField, string> = {
 
 export function RegisterForm() {
   const router = useRouter();
+  useRedirectWhenLoggedIn();
   const [values, setValues] = useState({ firstName: "", lastName: "", email: "" });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<RegisterField, string>>>({});
 
-  const requirements = [
-    { label: "Mínimo 8 caracteres", valid: password.length >= 8 },
-    { label: "Al menos una letra mayúscula.", valid: /[A-ZÁÉÍÓÚÑ]/.test(password) },
-    { label: "Al menos un número", valid: /\d/.test(password) },
-    {
-      label: "Al menos un carácter especial",
-      valid: /[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/.test(password),
-    },
-  ];
+  // Next conserva la pantalla oculta al navegar: no debe guardar los datos.
+  useLayoutEffect(() => {
+    return () => {
+      setValues({ firstName: "", lastName: "", email: "" });
+      setPassword("");
+      setShowPassword(false);
+      setErrors({});
+      setFormError("");
+      setIsSubmitting(false);
+    };
+  }, []);
+
+  const requirements = PASSWORD_RULES.map(({ label, test }) => ({
+    label,
+    valid: test(password),
+  }));
   const satisfiedCount = requirements.filter((requirement) => requirement.valid).length;
   const strength = satisfiedCount === 4 ? "high" : satisfiedCount >= 2 ? "medium" : "low";
   const activeSegments = strength === "high" ? 3 : strength === "medium" ? 2 : 1;
@@ -70,7 +85,7 @@ export function RegisterForm() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fieldValues: Record<RegisterField, string> = {
       ...values,
@@ -95,7 +110,31 @@ export function RegisterForm() {
       return;
     }
 
-    router.push("/maintenance?feature=registration");
+    const email = values.email.trim();
+
+    setFormError("");
+    setIsSubmitting(true);
+
+    try {
+      await registerUser({
+        nombres: values.firstName.trim(),
+        apellidos: values.lastName.trim(),
+        email,
+        password,
+      });
+    } catch (error) {
+      setFormError(toErrorMessage(error));
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      // Al guardarse la sesión, `useRedirectWhenLoggedIn` abre el dashboard.
+      await login({ email, password }, false);
+    } catch {
+      // La cuenta ya existe: solo falta entrar.
+      router.push("/login");
+    }
   }
 
   return (
@@ -257,8 +296,18 @@ export function RegisterForm() {
             </div>
           </div>
 
-          <button className={`${styles.submitButton} ${styles.registerSubmit}`} type="submit">
-            Crear cuenta
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
+          )}
+
+          <button
+            className={`${styles.submitButton} ${styles.registerSubmit}`}
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
           </button>
         </form>
 
