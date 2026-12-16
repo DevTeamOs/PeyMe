@@ -4,6 +4,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { parseJsonBody } from "../../../../../shared/presentation/http/parse-json-body.js";
+import { decodePathSegment } from "../../../../../shared/presentation/http/decode-path-segment.js";
 import type { UserController } from "../user.controller.js";
 import type { Authenticate } from "../../../../../shared/presentation/http/middleware/authenticate.js";
 
@@ -33,7 +34,7 @@ export async function handleUserRoutes(
     const authenticatedUserId = await authenticate(req, res);
     if (!authenticatedUserId) return true;
 
-    const id = decodeURIComponent(rawId);
+    const id = decodePathSegment(rawId);
     const response = await userController.getById(id, authenticatedUserId);
     res.writeHead(response.status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(response.body));

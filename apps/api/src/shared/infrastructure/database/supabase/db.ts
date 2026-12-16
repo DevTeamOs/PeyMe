@@ -1,9 +1,15 @@
 import { Pool } from "pg";
 import { env } from "../../../../config/env.js";
 
+// En Vercel cada invocación serverless debe abrir como máximo una conexión y
+// liberarla al quedar inactiva. En local se mantiene un pool normal.
 export const pool = new Pool({
   connectionString: env.databaseUrl,
   ssl: { rejectUnauthorized: false },
+  max: env.isVercel ? 1 : 10,
+  idleTimeoutMillis: env.isVercel ? 10_000 : 30_000,
+  connectionTimeoutMillis: 10_000,
+  allowExitOnIdle: env.isVercel,
 });
 
 /* Probar conexion a la DB Supabase*/
