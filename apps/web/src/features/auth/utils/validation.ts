@@ -1,3 +1,5 @@
+import { getEmailError } from "@/shared/utils/contact";
+
 export type LoginField = "email" | "password";
 export type RegisterField = "firstName" | "lastName" | "email" | "password";
 
@@ -12,6 +14,7 @@ export const PASSWORD_RULES = [
   },
 ] as const;
 
+/** Al entrar solo se revisa el formato, para no dejar fuera cuentas ya creadas. */
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function getLoginFieldError(field: LoginField, value: string) {
@@ -42,8 +45,8 @@ export function getRegisterFieldError(field: RegisterField, value: string) {
     }
   }
 
-  if (field === "email" && !emailPattern.test(value.trim())) {
-    return "Ingresa un correo válido.";
+  if (field === "email") {
+    return getEmailError(value);
   }
 
   if (field === "password" && value.length < 8) {

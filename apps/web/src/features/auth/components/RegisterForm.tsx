@@ -85,6 +85,14 @@ export function RegisterForm() {
     }
   }
 
+  /** Quita los espacios de los extremos al salir del campo. */
+  function trimField(field: Exclude<RegisterField, "password">) {
+    const value = values[field].trim();
+
+    setValues((currentValues) => ({ ...currentValues, [field]: value }));
+    setFieldError(field, value);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fieldValues: Record<RegisterField, string> = {
@@ -155,7 +163,7 @@ export function RegisterForm() {
                 autoComplete="given-name"
                 id="first-name"
                 name="firstName"
-                onBlur={() => setFieldError("firstName", values.firstName)}
+                onBlur={() => trimField("firstName")}
                 onChange={(event) => updateField("firstName", event.target.value)}
                 placeholder="Ej. María"
                 required
@@ -177,7 +185,7 @@ export function RegisterForm() {
                 autoComplete="family-name"
                 id="last-name"
                 name="lastName"
-                onBlur={() => setFieldError("lastName", values.lastName)}
+                onBlur={() => trimField("lastName")}
                 onChange={(event) => updateField("lastName", event.target.value)}
                 placeholder="Ej. García López"
                 required
@@ -199,7 +207,7 @@ export function RegisterForm() {
                 autoComplete="email"
                 id="register-email"
                 name="email"
-                onBlur={() => setFieldError("email", values.email)}
+                onBlur={() => trimField("email")}
                 onChange={(event) => updateField("email", event.target.value)}
                 placeholder="ejemplo@correo.com"
                 required

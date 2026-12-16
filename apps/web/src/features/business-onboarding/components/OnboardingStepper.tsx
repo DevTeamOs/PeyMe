@@ -4,6 +4,7 @@ import styles from "../business-onboarding.module.css";
 type OnboardingStepperProps = {
   /** Paso en el que está el usuario. */
   currentStepId: string;
+  onStepSelect?: (stepId: string) => void;
 };
 
 /**
@@ -11,7 +12,10 @@ type OnboardingStepperProps = {
  * con anillo, los completados sólidos y los pendientes atenuados.
  * En pantallas angostas el mismo seguimiento se acomoda en horizontal.
  */
-export function OnboardingStepper({ currentStepId }: OnboardingStepperProps) {
+export function OnboardingStepper({
+  currentStepId,
+  onStepSelect,
+}: OnboardingStepperProps) {
   const currentIndex = ONBOARDING_STEPS.findIndex(
     (step) => step.id === currentStepId,
   );
@@ -34,10 +38,19 @@ export function OnboardingStepper({ currentStepId }: OnboardingStepperProps) {
               data-status={status}
               key={step.id}
             >
-              <span aria-hidden="true" className={styles.stepDot} />
-              <span className={styles.stepLabel} title={step.label}>
-                {step.label}
-              </span>
+              <button
+                className={styles.stepControl}
+                disabled={status !== "done"}
+                onClick={() => onStepSelect?.(step.id)}
+                type="button"
+              >
+                <span aria-hidden="true" className={styles.stepDot}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className={styles.stepLabel} title={step.label}>
+                  {step.label}
+                </span>
+              </button>
             </li>
           );
         })}

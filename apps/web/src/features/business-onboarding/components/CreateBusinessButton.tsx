@@ -8,13 +8,12 @@ type CreateBusinessButtonProps = {
 };
 
 /**
- * CTA del onboarding. El formulario de alta todavía no existe, por eso
- * `onCreate` es opcional: la pantalla se conecta cuando el flujo esté listo.
+ * CTA que inicia el flujo de alta del negocio.
  */
 export function CreateBusinessButton({ onCreate }: CreateBusinessButtonProps) {
   return (
     <Button onClick={onCreate} size="lg">
-      Crear
+      Crear negocio
     </Button>
   );
 }
