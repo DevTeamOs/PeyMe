@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import { createUserModule } from "./composition/user-module.js";
 import { createBusinessModule } from "./composition/business-module.js";
 import { createPaymentModule } from "./composition/payment-module.js";
+import { ValidationError } from "./shared/domain/validation-error.js";
 import { handleCors } from "./shared/presentation/http/middleware/cors.js";
 import { handleAuthRoutes } from "./modules/user/presentation/http/routes/auth.routes.js";
 import { handleUserRoutes } from "./modules/user/presentation/http/routes/user.routes.js";
@@ -69,6 +70,18 @@ export function createApp(): AppHandler {
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ message: "Ruta no encontrada" }));
     } catch (error: unknown) {
+      // Validaciones que ocurren en la ruta (por ejemplo, un ID mal codificado)
+      // deben responder 400, no 500.
+      if (error instanceof ValidationError) {
+        if (!res.headersSent) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ message: error.message }));
+        } else {
+          res.end();
+        }
+        return;
+      }
+
       console.error("Error en petición HTTP:", error);
       if (!res.headersSent) {
         res.writeHead(500, { "Content-Type": "application/json" });

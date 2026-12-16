@@ -46,7 +46,17 @@ export interface CreatePaidTransactionInput {
 export interface TransactionRepository {
   createPending(input: CreatePendingTransactionInput): Promise<Transaction>;
   attachCodiQr(id: string, input: AttachCodiQrInput): Promise<Transaction>;
-  markPaid(id: string, input: MarkTransactionPaidInput): Promise<Transaction>;
+  /**
+   * Marca la transacción como pagada solo si aún no lo está. Devuelve `null`
+   * cuando otro proceso ya la marcó (o la fila no existe), para que el
+   * llamador pueda registrar el pago como transacción extra.
+   */
+  markPaid(id: string, input: MarkTransactionPaidInput): Promise<Transaction | null>;
+  /**
+   * Marca la transacción como expirada solo si sigue pendiente. Devuelve
+   * `null` si otro proceso cambió el estado (por ejemplo, el webhook la pagó).
+   */
+  markExpired(id: string): Promise<Transaction | null>;
   markStatus(id: string, estado: TransactionStatus, errorMessage?: string | null): Promise<void>;
   findById(id: string): Promise<Transaction | null>;
   findByIdAndBusinessId(id: string, negocioId: string): Promise<Transaction | null>;

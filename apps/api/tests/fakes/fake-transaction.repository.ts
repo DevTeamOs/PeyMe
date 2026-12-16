@@ -49,13 +49,28 @@ export class FakeTransactionRepository implements TransactionRepository {
     return { ...row };
   }
 
-  async markPaid(id: string, input: MarkTransactionPaidInput): Promise<Transaction> {
-    const row = this.require(id);
+  async markPaid(
+    id: string,
+    input: MarkTransactionPaidInput
+  ): Promise<Transaction | null> {
+    const row = this.rows.find((candidate) => candidate.id === id);
+    if (!row || row.estado === "pagado") return null;
+
     row.estado = "pagado";
     row.monto = input.monto;
     row.peyTransactionId = input.peyTransactionId;
     row.pagadoEn = input.pagadoEn;
     row.webhookId = input.webhookId;
+    row.errorMessage = null;
+    row.updatedAt = new Date();
+    return { ...row };
+  }
+
+  async markExpired(id: string): Promise<Transaction | null> {
+    const row = this.rows.find((candidate) => candidate.id === id);
+    if (!row || row.estado !== "pendiente") return null;
+
+    row.estado = "expirado";
     row.errorMessage = null;
     row.updatedAt = new Date();
     return { ...row };

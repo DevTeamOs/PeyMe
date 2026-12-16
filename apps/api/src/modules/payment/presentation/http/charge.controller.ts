@@ -108,6 +108,9 @@ export class ChargeController {
       if (error instanceof BusinessNotFoundError) {
         return { status: 404, body: { message: error.message } };
       }
+      if (error instanceof ValidationError) {
+        return { status: 400, body: { message: error.message } };
+      }
       throw error;
     }
   }

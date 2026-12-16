@@ -4,6 +4,8 @@
  * - Si el QR estaba pendiente, lo marca pagado.
  * - Si el QR ya estaba pagado, registra una transacción extra para no
  *   perder el segundo pago (un QR puede pagarse varias veces hasta expirar).
+ * - El UPDATE de pago es condicional: si dos pagos llegan a la vez, solo uno
+ *   marca la fila y el otro se registra como transacción extra.
  */
 import { ValidationError } from "../../../../shared/domain/validation-error.js";
 import type { TransactionRepository } from "../../../transaction/application/ports/outbound/transaction.repository.js";
@@ -135,11 +137,16 @@ export class HandleCodiWebhookUseCase {
             monto: amount,
           }
         );
-        return {
-          handled: true,
-          duplicate: false,
-          localTransactionId: updated.id,
-        };
+        if (updated) {
+          return {
+            handled: true,
+            duplicate: false,
+            localTransactionId: updated.id,
+          };
+        }
+
+        // Otro pago ganó la carrera entre la lectura y el UPDATE: se registra
+        // como transacción extra en lugar de sobrescribir el primero.
       }
 
       const extra = await this.transactionRepository.createPaid({

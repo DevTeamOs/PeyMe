@@ -6,6 +6,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { parseJsonBody } from "../../../../../shared/presentation/http/parse-json-body.js";
+import { decodePathSegment } from "../../../../../shared/presentation/http/decode-path-segment.js";
 import type { Authenticate } from "../../../../../shared/presentation/http/middleware/authenticate.js";
 import type { ChargeController } from "../charge.controller.js";
 import { parseLimit } from "../validation.js";
@@ -33,7 +34,7 @@ export async function handleChargeRoutes(
     const parsed = await parseJsonBody(req, res);
     if (!parsed) return true;
 
-    const businessId = decodeURIComponent(createMatch[1]);
+    const businessId = decodePathSegment(createMatch[1]);
     const response = await chargeController.create(
       businessId,
       parsed.body,
@@ -48,8 +49,8 @@ export async function handleChargeRoutes(
     const authenticatedUserId = await authenticate(req, res);
     if (!authenticatedUserId) return true;
 
-    const businessId = decodeURIComponent(getMatch[1]);
-    const chargeId = decodeURIComponent(getMatch[2]);
+    const businessId = decodePathSegment(getMatch[1]);
+    const chargeId = decodePathSegment(getMatch[2]);
     const response = await chargeController.getById(
       businessId,
       chargeId,
@@ -64,7 +65,7 @@ export async function handleChargeRoutes(
     const authenticatedUserId = await authenticate(req, res);
     if (!authenticatedUserId) return true;
 
-    const businessId = decodeURIComponent(listMatch[1]);
+    const businessId = decodePathSegment(listMatch[1]);
     const limit = parseLimit(url.searchParams.get("limit"));
     const response = await chargeController.list(
       businessId,

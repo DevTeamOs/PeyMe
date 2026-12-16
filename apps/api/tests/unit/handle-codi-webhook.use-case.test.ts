@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { HandleCodiWebhookUseCase } from "../../src/modules/payment/application/use-cases/handle-codi-webhook.use-case.js";
 import { FakeTransactionRepository } from "../fakes/fake-transaction.repository.js";
 import type { CodiPaymentReceivedPayload } from "../../src/modules/payment/application/dto/codi-webhook-payload.js";
+import type { MarkTransactionPaidInput } from "../../src/modules/transaction/application/ports/outbound/transaction.repository.js";
+import type { Transaction } from "../../src/modules/transaction/domain/transaction.entity.js";
 
 const USER_ID = "user-1";
 const BUSINESS_ID = "biz-1";
@@ -138,4 +140,38 @@ test("evento con otro type se ignora", async () => {
 
   assert.equal(result.handled, false);
   assert.equal(repo.rows.length, 0);
+});
+
+test("dos pagos simultáneos del mismo QR no se sobrescriben", async () => {
+  class ConcurrentPaymentRepository extends FakeTransactionRepository {
+    override async markPaid(
+      id: string,
+      input: MarkTransactionPaidInput
+    ): Promise<Transaction | null> {
+      // Simula que otro webhook ganó la carrera y ya marcó la fila como pagada.
+      await super.markPaid(id, {
+        ...input,
+        peyTransactionId: "PEY-OTRO-PAGO",
+        monto: 0.99,
+      });
+      return null;
+    }
+  }
+
+  const repo = new ConcurrentPaymentRepository();
+  const useCase = new HandleCodiWebhookUseCase(repo);
+  await seedCharge(repo, "x", "QR-1");
+
+  const result = await useCase.execute({
+    payload: payload({ transactionId: "PEY-TX-2", amount: 0.02 }),
+    webhookId: "wh-2",
+  });
+
+  assert.equal(result.handled, true);
+  assert.equal(result.duplicate, false);
+  assert.equal(repo.rows.length, 2);
+  assert.equal(repo.rows[0]?.peyTransactionId, "PEY-OTRO-PAGO");
+  assert.equal(repo.rows[1]?.peyTransactionId, "PEY-TX-2");
+  assert.equal(repo.rows[1]?.monto, 0.02);
+  assert.equal(repo.rows[1]?.estado, "pagado");
 });

@@ -1,6 +1,7 @@
 /**
  * Caso de uso GetCharge: consulta un cobro del negocio del usuario y, si
- * sigue pendiente pero ya pasó su expiración, lo marca como expirado.
+ * sigue pendiente pero ya pasó su expiración, lo marca como expirado sin
+ * sobrescribir un pago que haya llegado en paralelo.
  */
 import type { Transaction } from "../../../transaction/domain/transaction.entity.js";
 import type { TransactionRepository } from "../../../transaction/application/ports/outbound/transaction.repository.js";
@@ -26,7 +27,7 @@ export class GetChargeUseCase {
       throw new BusinessNotFoundError();
     }
 
-    let transaction = await this.transactionRepository.findByIdAndBusinessId(
+    const transaction = await this.transactionRepository.findByIdAndBusinessId(
       chargeId,
       negocioId
     );
@@ -39,12 +40,14 @@ export class GetChargeUseCase {
       transaction.expiraEn &&
       transaction.expiraEn.getTime() <= Date.now()
     ) {
-      await this.transactionRepository.markStatus(transaction.id, "expirado", null);
-      transaction = {
-        ...transaction,
-        estado: "expirado",
-        updatedAt: new Date(),
-      };
+      const expired = await this.transactionRepository.markExpired(transaction.id);
+      if (expired) {
+        return expired;
+      }
+
+      // Otro proceso (por ejemplo, el webhook) cambió el estado entre la
+      // lectura y el UPDATE: se devuelve el estado real, no un "expirado" falso.
+      return this.transactionRepository.findByIdAndBusinessId(chargeId, negocioId);
     }
 
     return transaction;

@@ -5,6 +5,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { parseJsonBody } from "../../../../../shared/presentation/http/parse-json-body.js";
+import { decodePathSegment } from "../../../../../shared/presentation/http/decode-path-segment.js";
 import type { Authenticate } from "../../../../../shared/presentation/http/middleware/authenticate.js";
 import type { BusinessController } from "../business.controller.js";
 import { parseSearchBusinessName } from "../validation.js";
@@ -49,7 +50,7 @@ export async function handleBusinessRoutes(
     const authenticatedUserId = await authenticate(req, res);
     if (!authenticatedUserId) return true;
 
-    const id = decodeURIComponent(rawId);
+    const id = decodePathSegment(rawId);
     const response = await businessController.getById(id, authenticatedUserId);
     res.writeHead(response.status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(response.body));

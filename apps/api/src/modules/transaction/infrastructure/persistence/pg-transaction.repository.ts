@@ -130,7 +130,10 @@ export class PgTransactionRepository implements TransactionRepository {
     return toTransaction(row);
   }
 
-  async markPaid(id: string, input: MarkTransactionPaidInput): Promise<Transaction> {
+  async markPaid(
+    id: string,
+    input: MarkTransactionPaidInput
+  ): Promise<Transaction | null> {
     const query = `
       UPDATE public.transacciones
       SET estado = 'pagado',
@@ -140,7 +143,7 @@ export class PgTransactionRepository implements TransactionRepository {
           webhook_id = $5,
           error_message = NULL,
           updated_at = now()
-      WHERE id = $1
+      WHERE id = $1 AND estado <> 'pagado'
       RETURNING ${SELECT_COLUMNS}
     `;
     const result = await pool.query<TransaccionRow>(query, [
@@ -151,10 +154,21 @@ export class PgTransactionRepository implements TransactionRepository {
       input.webhookId,
     ]);
     const row = result.rows[0];
-    if (!row) {
-      throw new Error("No se encontró la transacción para marcar como pagada");
-    }
-    return toTransaction(row);
+    return row ? toTransaction(row) : null;
+  }
+
+  async markExpired(id: string): Promise<Transaction | null> {
+    const query = `
+      UPDATE public.transacciones
+      SET estado = 'expirado',
+          error_message = NULL,
+          updated_at = now()
+      WHERE id = $1 AND estado = 'pendiente'
+      RETURNING ${SELECT_COLUMNS}
+    `;
+    const result = await pool.query<TransaccionRow>(query, [id]);
+    const row = result.rows[0];
+    return row ? toTransaction(row) : null;
   }
 
   async markStatus(
