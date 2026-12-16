@@ -1,10 +1,16 @@
 "use client";
 
-import { HandCoins, ListIndentDecrease, ListIndentIncrease } from "lucide-react";
+import {
+  HandCoins,
+  ListIndentDecrease,
+  ListIndentIncrease,
+  LogOut,
+} from "lucide-react";
 import Link from "next/link";
 
 import { WORKSPACE_NAVIGATION } from "@/shared/constants/navigation";
 import { useNavigationCollapsed } from "@/shared/hooks/useNavigationCollapsed";
+import { useSession } from "@/shared/lib/session/SessionContext";
 
 import styles from "./Sidebar.module.css";
 import { SidebarNav } from "./SidebarNav";
@@ -16,6 +22,7 @@ import { SidebarNav } from "./SidebarNav";
  */
 export function Sidebar() {
   const { collapsed, toggle } = useNavigationCollapsed();
+  const { logout } = useSession();
   const ToggleIcon = collapsed ? ListIndentIncrease : ListIndentDecrease;
 
   return (
@@ -53,6 +60,24 @@ export function Sidebar() {
       </header>
 
       <SidebarNav items={WORKSPACE_NAVIGATION} />
+
+      <footer className={`${styles.footer} ${styles.listItem}`}>
+        <button
+          aria-label="Cerrar sesión"
+          className={`${styles.link} ${styles.logout}`}
+          onClick={logout}
+          title="Cerrar sesión"
+          type="button"
+        >
+          <LogOut
+            aria-hidden="true"
+            className={styles.linkIcon}
+            size={24}
+            strokeWidth={2}
+          />
+          <span className={styles.linkLabel}>Cerrar sesión</span>
+        </button>
+      </footer>
     </aside>
   );
 }

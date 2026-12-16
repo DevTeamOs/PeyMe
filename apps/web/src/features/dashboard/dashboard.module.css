@@ -22,7 +22,8 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
-  align-items: start;
+  /* Los movimientos igualan el alto de las tarjetas de al lado. */
+  align-items: stretch;
   gap: 30px;
 }
 
@@ -142,6 +143,9 @@
 /* En pantallas angostas la tabla se desplaza en horizontal antes que recortar
    el importe de los movimientos. */
 .tableScroll {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -150,6 +154,12 @@
   width: 100%;
   margin-top: 16px;
   border-collapse: collapse;
+}
+
+/* Con la lista completa las filas se reparten el alto de la tarjeta; con pocos
+   movimientos conservan su tamaño. */
+.movementsTable:has(tbody tr:nth-child(5)) {
+  align-self: stretch;
 }
 
 .movementsTable th {

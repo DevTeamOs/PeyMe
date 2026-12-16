@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 
-import { MaintenanceView } from "@/features/maintenance/components/MaintenanceView";
+import { BusinessOnboardingFlow } from "@/features/business-onboarding/components/BusinessOnboardingFlow";
+
+// SessionGate no dibuja la página hasta comprobar la sesión.
+export const instant = false;
 
 export const metadata: Metadata = {
-  title: "En mantenimiento",
+  title: "Crear negocio | PayMe",
 };
 
 export default function CreateBusinessPage() {
-  return <MaintenanceView feature="Crear negocio" />;
+  return <BusinessOnboardingFlow />;
 }
