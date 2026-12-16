@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
+
+import { toErrorMessage } from "@/shared/lib/api/client";
+
 import styles from "../auth.module.css";
+import { login, useRedirectWhenLoggedIn } from "../hooks/useAuth";
 import { EyeIcon } from "./EyeIcon";
 import {
   getLoginFieldError,
@@ -11,11 +14,25 @@ import {
 } from "../utils/validation";
 
 export function LoginForm() {
-  const router = useRouter();
+  useRedirectWhenLoggedIn();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<LoginField, string>>>({});
+
+  // Next conserva la pantalla oculta al navegar: no debe guardar la contraseña.
+  useLayoutEffect(() => {
+    return () => {
+      setPassword("");
+      setShowPassword(false);
+      setErrors({});
+      setFormError("");
+      setIsSubmitting(false);
+    };
+  }, []);
 
   function setFieldError(field: LoginField, value: string) {
     const error = getLoginFieldError(field, value);
@@ -44,9 +61,29 @@ export function LoginForm() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push("/dashboard");
+
+    const emailError = getLoginFieldError("email", email);
+    const passwordError = getLoginFieldError("password", password);
+
+    if (emailError || passwordError) {
+      setFieldError("email", email);
+      setFieldError("password", password);
+      document.getElementById(emailError ? "email" : "password")?.focus();
+      return;
+    }
+
+    setFormError("");
+    setIsSubmitting(true);
+
+    try {
+      // Al guardarse la sesión, `useRedirectWhenLoggedIn` abre el dashboard.
+      await login({ email: email.trim(), password }, remember);
+    } catch (error) {
+      setFormError(toErrorMessage(error));
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -119,14 +156,28 @@ export function LoginForm() {
           </div>
 
           <label className={styles.remember}>
-            <input name="remember" type="checkbox" />
+            <input
+              checked={remember}
+              name="remember"
+              onChange={(event) => setRemember(event.target.checked)}
+              type="checkbox"
+            />
             <span>Recuérdame</span>
           </label>
 
-          <button className={styles.submitButton} type="submit">
-            Iniciar Sesión
-          </button>
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
+          )}
 
+          <button
+            className={styles.submitButton}
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? "Entrando…" : "Iniciar Sesión"}
+          </button>
         </form>
 
         <p className={styles.signupPrompt}>

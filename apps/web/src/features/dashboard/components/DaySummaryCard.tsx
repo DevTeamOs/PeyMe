@@ -1,6 +1,6 @@
 import { Receipt, TrendingUp, Wallet } from "lucide-react";
-import { WORKSPACE_USER } from "@/shared/constants/user";
 
+import { useSession } from "@/shared/lib/session/SessionContext";
 import { formatCurrency } from "@/shared/utils/currency";
 
 import { useGreeting } from "../hooks/useGreeting";
@@ -14,7 +14,8 @@ export function DaySummaryCard({
   salesCount,
 }: DaySummary) {
   const greeting = useGreeting();
-  const firstName = WORKSPACE_USER.name.trim().split(/\s+/)[0];
+  const { user } = useSession();
+  const firstName = user.nombres.trim().split(/\s+/)[0];
   const items = [
     {
       icon: Wallet,
