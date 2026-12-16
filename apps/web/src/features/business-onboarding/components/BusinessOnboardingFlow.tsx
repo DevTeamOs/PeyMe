@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import { TopbarTitleOverride } from "@/shared/components/navigation/TopbarTitle";
 
+import { useCreateBusiness } from "../hooks/useCreateBusiness";
 import { BusinessDetailsForm } from "./BusinessDetailsForm";
 import { BusinessSuccessScreen } from "./BusinessSuccessScreen";
 import { CreateBusinessEmptyState } from "./CreateBusinessEmptyState";
@@ -15,6 +15,7 @@ import { TeamDetailsForm } from "./TeamDetailsForm";
 import styles from "../business-onboarding.module.css";
 import type { BusinessDetails } from "../types/business-details";
 import type { TeamDetails } from "../types/team-details";
+import { getBusinessError } from "../utils/business-validation";
 
 type OnboardingStep = "business" | "team" | "payments" | "review";
 
@@ -28,6 +29,38 @@ export function BusinessOnboardingFlow() {
     useState<BusinessDetails | null>(null);
   const [teamDetails, setTeamDetails] = useState<TeamDetails | null>(null);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [validationError, setValidationError] = useState("");
+  const { createBusiness, error, isSubmitting } = useCreateBusiness();
+
+  // Al cerrar el aviso de éxito, o salir de la pantalla con él abierto, el
+  // flujo vuelve al inicio: Next conserva el estado y se duplicaría el alta.
+  useLayoutEffect(() => {
+    if (!isComplete) {
+      return;
+    }
+
+    return () => {
+      setIsComplete(false);
+      setIsFormOpen(false);
+      setCurrentStep("business");
+      setBusinessDetails(null);
+      setTeamDetails(null);
+      setPaymentMethods([]);
+    };
+  }, [isComplete]);
+
+  /** El API solo guarda nombre y tipo; los demás datos aún no se envían. */
+  const confirm = async () => {
+    const nombreNegocio = businessDetails?.name.trim() ?? "";
+    const tipoNegocio = businessDetails?.companyType ?? "";
+    const nextError = getBusinessError(nombreNegocio, tipoNegocio);
+
+    setValidationError(nextError);
+
+    if (!nextError && (await createBusiness({ nombreNegocio, tipoNegocio }))) {
+      setIsComplete(true);
+    }
+  };
 
   const continueFrom = (nextStep: OnboardingStep) => {
     if (isEditingFromReview) {
@@ -47,16 +80,7 @@ export function BusinessOnboardingFlow() {
     <>
       <TopbarTitleOverride>Acerca de tu negocio</TopbarTitleOverride>
       {isComplete ? (
-        <BusinessSuccessScreen
-          onClose={() => {
-            setIsFormOpen(false);
-            setCurrentStep("business");
-            setIsComplete(false);
-            setBusinessDetails(null);
-            setTeamDetails(null);
-            setPaymentMethods([]);
-          }}
-        />
+        <BusinessSuccessScreen onClose={() => setIsComplete(false)} />
       ) : (
         <div className={styles.onboarding}>
           {currentStep !== "review" ? (
@@ -100,8 +124,11 @@ export function BusinessOnboardingFlow() {
           {currentStep === "review" ? (
             <BusinessReview
               business={businessDetails}
-              onConfirm={() => setIsComplete(true)}
+              error={validationError || error}
+              isSubmitting={isSubmitting}
+              onConfirm={confirm}
               onEdit={(step) => {
+                setValidationError("");
                 setIsEditingFromReview(true);
                 setCurrentStep(step);
               }}

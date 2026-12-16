@@ -106,7 +106,10 @@ export function LoginForm() {
               autoComplete="email"
               id="email"
               name="email"
-              onBlur={() => setFieldError("email", email)}
+              onBlur={() => {
+                setEmail(email.trim());
+                setFieldError("email", email);
+              }}
               onChange={(event) => updateField("email", event.target.value)}
               placeholder="ejemplo@correo.com"
               required

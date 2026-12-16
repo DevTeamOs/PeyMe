@@ -5,8 +5,14 @@ import { ArrowRight, Pencil, Plus, Trash2, Users } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/Button";
 import { TextField } from "@/shared/components/forms/TextField";
+import { getEmailError, toPhoneDigits } from "@/shared/utils/contact";
 
 import type { Employee, TeamDetails } from "../types/team-details";
+import {
+  getEmployeeErrors,
+  type EmployeeDraft,
+  type EmployeeErrors,
+} from "../utils/employee-validation";
 import styles from "../business-onboarding.module.css";
 
 type TeamSize = {
@@ -20,8 +26,6 @@ const TEAM_SIZES: readonly TeamSize[] = [
   { value: "21-49", label: "21-49", description: "Mediano" },
   { value: "50-plus", label: "50 +", description: "Grande" },
 ];
-
-type EmployeeDraft = Omit<Employee, "id">;
 
 const EMPTY_EMPLOYEE_DRAFT: EmployeeDraft = {
   email: "",
@@ -45,6 +49,7 @@ export function TeamDetailsForm({
   );
   const [employeeDraft, setEmployeeDraft] =
     useState<EmployeeDraft>(EMPTY_EMPLOYEE_DRAFT);
+  const [employeeErrors, setEmployeeErrors] = useState<EmployeeErrors>({});
 
   const openNewEmployeeEditor = () => {
     setEmployeeDraft(EMPTY_EMPLOYEE_DRAFT);
@@ -64,6 +69,7 @@ export function TeamDetailsForm({
 
   const closeEmployeeEditor = () => {
     setIsEmployeeEditorOpen(false);
+    setEmployeeErrors({});
     setEditingEmployeeId(null);
     setEmployeeDraft(EMPTY_EMPLOYEE_DRAFT);
   };
@@ -73,8 +79,24 @@ export function TeamDetailsForm({
     const employee = {
       email: employeeDraft.email.trim(),
       name: employeeDraft.name.trim(),
-      phone: employeeDraft.phone.trim(),
+      phone: employeeDraft.phone,
     };
+    const errors = getEmployeeErrors(
+      employee,
+      employees
+        .filter((item) => item.id !== editingEmployeeId)
+        .map((item) => item.email),
+    );
+    const firstInvalid = (["name", "email", "phone"] as const).find(
+      (field) => errors[field],
+    );
+
+    setEmployeeErrors(errors);
+
+    if (firstInvalid) {
+      document.getElementById(`employee-${firstInvalid}`)?.focus();
+      return;
+    }
 
     if (editingEmployeeId) {
       setEmployees((current) =>
@@ -96,8 +118,8 @@ export function TeamDetailsForm({
     event.preventDefault();
     onContinue({
       employees,
-      ownerEmail,
-      ownerName,
+      ownerEmail: ownerEmail.trim(),
+      ownerName: ownerName.trim(),
       ownerPhone,
       teamSize,
     });
@@ -136,7 +158,12 @@ export function TeamDetailsForm({
               autoComplete="email"
               className={styles.textInput}
               id="owner-email"
-              onChange={(event) => setOwnerEmail(event.currentTarget.value)}
+              onChange={(event) => {
+                const email = event.currentTarget.value;
+
+                event.currentTarget.setCustomValidity(getEmailError(email));
+                setOwnerEmail(email);
+              }}
               placeholder="correo@ejemplo.com"
               required
               type="email"
@@ -149,9 +176,14 @@ export function TeamDetailsForm({
               autoComplete="tel"
               className={styles.textInput}
               id="owner-phone"
-              onChange={(event) => setOwnerPhone(event.currentTarget.value)}
-              placeholder="+52 0000 0000"
+              inputMode="numeric"
+              onChange={(event) =>
+                setOwnerPhone(toPhoneDigits(event.currentTarget.value))
+              }
+              pattern="[0-9]{10}"
+              placeholder="5512345678"
               required
+              title="Escribe los 10 dígitos del teléfono."
               type="tel"
               value={ownerPhone}
             />
@@ -239,6 +271,7 @@ export function TeamDetailsForm({
                     <button
                       aria-label={`Editar a ${employee.name}`}
                       className={styles.employeeActionButton}
+                      disabled={isEmployeeEditorOpen}
                       onClick={() => openEditEmployeeEditor(employee)}
                       type="button"
                     >
@@ -247,6 +280,7 @@ export function TeamDetailsForm({
                     <button
                       aria-label={`Quitar a ${employee.name}`}
                       className={styles.employeeActionButton}
+                      disabled={isEmployeeEditorOpen}
                       onClick={() =>
                         setEmployees((current) =>
                           current.filter((item) => item.id !== employee.id),
@@ -266,15 +300,25 @@ export function TeamDetailsForm({
         {isEmployeeEditorOpen ? (
           <form
             className={styles.employeeEditor}
+            noValidate
             onSubmit={saveEmployee}
           >
             <h3 className={styles.employeeEditorTitle}>
               {editingEmployeeId ? "Editar empleado" : "Nuevo empleado"}
             </h3>
             <div className={styles.employeeEditorFields}>
-              <label className={styles.field} htmlFor="employee-name">
-                <span className={styles.fieldLabel}>Nombre completo</span>
+              <div className={styles.field}>
+                <label
+                  className={styles.fieldLabel}
+                  htmlFor="employee-name"
+                >
+                  Nombre completo
+                </label>
                 <TextField
+                  aria-describedby={
+                    employeeErrors.name ? "employee-name-error" : undefined
+                  }
+                  aria-invalid={Boolean(employeeErrors.name)}
                   autoComplete="name"
                   className={styles.textInput}
                   id="employee-name"
@@ -290,10 +334,28 @@ export function TeamDetailsForm({
                   required
                   value={employeeDraft.name}
                 />
-              </label>
-              <label className={styles.field} htmlFor="employee-email">
-                <span className={styles.fieldLabel}>Correo electrónico</span>
+                {employeeErrors.name ? (
+                  <p
+                    className={styles.employeeError}
+                    id="employee-name-error"
+                    role="alert"
+                  >
+                    {employeeErrors.name}
+                  </p>
+                ) : null}
+              </div>
+              <div className={styles.field}>
+                <label
+                  className={styles.fieldLabel}
+                  htmlFor="employee-email"
+                >
+                  Correo electrónico
+                </label>
                 <TextField
+                  aria-describedby={
+                    employeeErrors.email ? "employee-email-error" : undefined
+                  }
+                  aria-invalid={Boolean(employeeErrors.email)}
                   autoComplete="email"
                   className={styles.textInput}
                   id="employee-email"
@@ -310,26 +372,54 @@ export function TeamDetailsForm({
                   type="email"
                   value={employeeDraft.email}
                 />
-              </label>
-              <label className={styles.field} htmlFor="employee-phone">
-                <span className={styles.fieldLabel}>Teléfono (opcional)</span>
+                {employeeErrors.email ? (
+                  <p
+                    className={styles.employeeError}
+                    id="employee-email-error"
+                    role="alert"
+                  >
+                    {employeeErrors.email}
+                  </p>
+                ) : null}
+              </div>
+              <div className={styles.field}>
+                <label
+                  className={styles.fieldLabel}
+                  htmlFor="employee-phone"
+                >
+                  Teléfono (opcional)
+                </label>
                 <TextField
+                  aria-describedby={
+                    employeeErrors.phone ? "employee-phone-error" : undefined
+                  }
+                  aria-invalid={Boolean(employeeErrors.phone)}
                   autoComplete="tel"
                   className={styles.textInput}
                   id="employee-phone"
+                  inputMode="numeric"
                   onChange={(event) => {
-                    const phone = event.currentTarget.value;
+                    const phone = toPhoneDigits(event.currentTarget.value);
 
                     setEmployeeDraft((current) => ({
                       ...current,
                       phone,
                     }));
                   }}
-                  placeholder="55 1234 5678"
+                  placeholder="5512345678"
                   type="tel"
                   value={employeeDraft.phone}
                 />
-              </label>
+                {employeeErrors.phone ? (
+                  <p
+                    className={styles.employeeError}
+                    id="employee-phone-error"
+                    role="alert"
+                  >
+                    {employeeErrors.phone}
+                  </p>
+                ) : null}
+              </div>
             </div>
             <div className={styles.employeeEditorActions}>
               <Button

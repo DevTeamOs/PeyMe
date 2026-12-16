@@ -82,12 +82,17 @@ function formatTeamSize(value?: string) {
 
 export function BusinessReview({
   business,
+  error,
+  isSubmitting,
   onConfirm,
   onEdit,
   paymentMethods,
   team,
 }: {
   business: BusinessDetails | null;
+  /** Motivo por el que no se pudo guardar el negocio. */
+  error: string;
+  isSubmitting: boolean;
   team: TeamDetails | null;
   paymentMethods: PaymentMethod[];
   onEdit: (step: ReviewStep) => void;
@@ -201,12 +206,18 @@ export function BusinessReview({
       </div>
 
       <footer className={styles.reviewFooter}>
+        {error ? (
+          <p className={styles.formError} role="alert">
+            {error}
+          </p>
+        ) : null}
         <Button
           className={styles.reviewSubmit}
+          disabled={isSubmitting}
           onClick={onConfirm}
           type="button"
         >
-          Confirmar
+          {isSubmitting ? "Guardando…" : "Confirmar"}
           <ArrowRight aria-hidden="true" size={16} />
         </Button>
       </footer>
