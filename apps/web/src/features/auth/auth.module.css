@@ -6,7 +6,7 @@
   overflow: hidden;
   background: transparent;
   color: var(--color-ink);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
 .brandPanel {
@@ -404,17 +404,6 @@
 .registerSubmit {
   margin-top: clamp(24px, 4vh, 50px);
   border-radius: 16px;
-}
-
-.registerNotice {
-  margin: 10px 0 0;
-  color: var(--color-gray);
-  font-size: 0.88rem;
-  text-align: center;
-}
-
-.registerNotice:empty {
-  display: none;
 }
 
 .registerFooter {

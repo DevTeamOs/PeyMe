@@ -1,0 +1,283 @@
+/* Consultar movimientos: resumen de cobros, filtros y tabla. */
+
+.screen {
+  /* Misma superficie que los círculos de las ganancias, opaca: la franja de
+     títulos se pega arriba y no debe transparentar los renglones al desplazar. */
+  --strip: var(--color-kpi-circle);
+
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  /* El contenido del workspace tiene 48px de padding; la referencia usa 40. */
+  min-height: calc(100vh - 164px);
+  margin: -8px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Resumen: una tarjeta por cifra, alineadas horizontalmente --- */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.kpiCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 30px 24px;
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.kpiIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--color-kpi-circle);
+  color: var(--color-gray);
+}
+
+.kpiText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kpiLabel {
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kpiValue {
+  color: var(--color-ink);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+/* --- Filtros --- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.statusFilter,
+.periodFilter,
+.methodFilter {
+  flex: 0 0 auto;
+}
+
+.statusFilter {
+  width: 240px;
+}
+
+.periodFilter {
+  width: 176px;
+}
+
+.methodFilter {
+  width: 208px;
+}
+
+.toolbar .filter {
+  height: 43px;
+  border-radius: 8px;
+  color: var(--color-gray);
+  font-size: 0.9375rem;
+}
+
+.toolbar .filter:hover {
+  color: var(--color-ink);
+}
+
+.search {
+  position: relative;
+  flex: 0 0 auto;
+  width: 248px;
+  margin-left: auto;
+}
+
+.toolbar .searchInput {
+  height: 43px;
+  padding-right: 42px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-gray);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* --- Tabla --- */
+
+.tableBlock {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-white);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Las columnas se agrupan a la izquierda, como la referencia. */
+.table th:first-child,
+.table td:first-child {
+  width: 400px;
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 150px;
+}
+
+.table th {
+  padding: 12px 24px;
+  background: var(--strip);
+  color: var(--color-gray);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* La franja de títulos queda visible al desplazar los movimientos. */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.table td {
+  padding: 16px 24px;
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.table tbody tr + tr td {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Un cobro cancelado se muestra atenuado: no suma a la ganancia. */
+.table tbody tr[data-status="cancelled"] td {
+  color: var(--color-gray);
+}
+
+.emptyState {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+/* La pantalla ocupa el alto del viewport: la tabla hace scroll interno y la
+   página solo se desplaza si la ventana es más baja que el mínimo. */
+@media (min-width: 901px) {
+  .screen {
+    height: calc(100vh - 163px);
+    height: calc(100dvh - 163px);
+    min-height: 440px;
+  }
+
+  .tableBlock {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1280px) {
+  .kpiCard {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .screen {
+    min-height: 0;
+    margin: 0;
+    gap: 24px;
+  }
+
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .statusFilter {
+    width: 100%;
+  }
+
+  .periodFilter,
+  .methodFilter {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .search {
+    flex: 1 1 100%;
+    width: auto;
+    margin-left: 0;
+  }
+
+  .tableBlock {
+    overflow-x: auto;
+  }
+
+  .table {
+    min-width: 560px;
+    table-layout: auto;
+  }
+}
