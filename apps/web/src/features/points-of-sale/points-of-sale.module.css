@@ -1,0 +1,898 @@
+/* Ventas por caja u orden: buscador + historial de ventas + detalle. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  /* El contenido del workspace tiene 48px de padding; la referencia usa 30 a
+     la izquierda y 52 a la derecha. */
+  margin: -18px;
+  padding: 16px 22px 0 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Barra de búsqueda y filtros --- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.searchField {
+  position: relative;
+  flex: 0 0 auto;
+  width: 252px;
+}
+
+.searchInput {
+  padding-right: 42px;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-gray);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.statusFilter {
+  flex: 0 0 auto;
+  width: 122px;
+}
+
+/* Vista en cuadrícula o en lista, junto al filtro de estado. */
+.layoutToggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-box-border);
+  border-radius: 10px;
+  background: var(--color-white);
+}
+
+.layoutButton {
+  display: grid;
+  width: 38px;
+  height: 37px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-gray);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.layoutButton:hover {
+  color: var(--color-ink);
+}
+
+.layoutButton[aria-pressed="true"] {
+  background: var(--color-tab-selected);
+  color: var(--color-ink);
+}
+
+.layoutButton:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+.createButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 264px;
+  min-height: 43px;
+  margin-left: auto;
+  border: 0;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: var(--color-action);
+  color: var(--color-white);
+  cursor: pointer;
+  font-size: 1.125rem;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 150ms ease;
+}
+
+.createButton:hover {
+  filter: brightness(0.95);
+}
+
+.createButton:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* --- Cuerpo: historial y detalle --- */
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 31px;
+}
+
+.body[data-details="true"] {
+  grid-template-columns: minmax(0, 1fr) 551px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  align-items: stretch;
+  contain: layout;
+  gap: 30px;
+}
+
+.cards[data-layout="list"],
+.body[data-details="true"] .cards[data-layout="list"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Con el detalle abierto el historial conserva una sola tarjeta por fila. */
+.body[data-details="true"] .cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.emptySales {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 40px 0;
+  color: var(--color-gray);
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+/* --- Tarjeta de venta --- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-box-border);
+  border-radius: 14px;
+  background: var(--color-white);
+  transition: border-color 150ms ease;
+}
+
+.card[data-selected="true"] {
+  border-color: var(--color-green);
+}
+
+/* La cabecera no se desplaza: la fecha, la hora y el estado van siempre arriba. */
+.cardHeaderButton {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 15px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.cardHeaderButton:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: -4px;
+}
+
+.cardHeaderTop,
+.cardHeaderMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* El folio no se repite en la tarjeta: la etiqueta de estado queda a la derecha. */
+.cardHeaderTop {
+  justify-content: flex-end;
+}
+
+.date,
+.time {
+  color: var(--color-gray);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* Degradado del diseño: #CBED72 → #A8C758. */
+.badge[data-status="accepted"] {
+  background: var(--color-lime-soft-2);
+}
+
+.badge[data-status="denied"] {
+  background: var(--color-badge-denied);
+}
+
+.badge[data-status="error"] {
+  background: var(--color-badge-error);
+}
+
+.divider {
+  display: block;
+  flex: 0 0 auto;
+  height: 1px;
+  background: var(--color-rule);
+}
+
+.cardBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 16px 18px;
+}
+
+/* Solo el listado de artículos ocupa el espacio libre y, si la venta trae
+   muchos productos, se desplaza dentro de la tarjeta. */
+.cardItems {
+  flex: 0 0 258px;
+  height: 258px;
+  min-height: 0;
+  max-height: 258px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.cardItems::-webkit-scrollbar {
+  display: none;
+}
+
+/* En lista, los artículos no tienen scroll propio: toda la superficie del
+   historial desplaza el listado principal. */
+.cards[data-layout="list"] .cardItems {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.itemsTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.itemsTable th {
+  padding: 0 0 10px;
+  color: var(--color-gray);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+}
+
+.itemsTable td {
+  padding: 9px 0;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 20px;
+}
+
+.itemsTable .itemNameCell {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemsTable th.numericCell,
+.itemsTable td.numericCell {
+  width: 96px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* El total con la cantidad y el QR siempre quedan al pie de la tarjeta. */
+.cardFooter {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.cardTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.cardCount {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.qrButton {
+  align-self: center;
+  width: 100%;
+  max-width: 264px;
+}
+
+/* --- Panel de detalle --- */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-box-border);
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.detailsHeader {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px 16px;
+}
+
+.detailsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detailsTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.detailsClose {
+  display: grid;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-gray);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.detailsClose:hover {
+  background: var(--color-kpi-circle);
+  color: var(--color-ink);
+}
+
+.detailsClose:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+/* La lista de artículos es la única parte que crece y se desplaza. */
+.detailsItems {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 30px;
+  min-height: 0;
+  margin: 0;
+  padding: 24px 18px 24px 45px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-color: var(--color-rule) transparent;
+  scrollbar-width: thin;
+}
+
+.detailsItem {
+  display: grid;
+  grid-template-columns: 66px 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+
+/* PENDIENTE: el hueco de la imagen del producto; por ahora, la bolsa. */
+.itemIcon {
+  display: grid;
+  width: 66px;
+  height: 56px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-kpi-circle);
+  color: var(--color-gray);
+}
+
+.itemSeparator {
+  align-self: stretch;
+  width: 1px;
+  background: var(--color-rule);
+}
+
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemTitle {
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.itemMeta,
+.itemPrice {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.itemMeta {
+  color: var(--color-gray);
+}
+
+.itemPrice {
+  color: var(--color-ink);
+}
+
+.detailsEmpty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.detailsEmptyIcon {
+  width: 84px;
+  height: 84px;
+  color: var(--color-gray);
+}
+
+.detailsEmptyText {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.newSaleForm {
+  display: block;
+  flex: 0 0 auto;
+  padding: 18px 16px 16px;
+}
+
+.productCodeLabel {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.productCodeRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(132px, 132px);
+  gap: 10px;
+}
+
+.productCodeHelper {
+  margin: 8px 142px 0 0;
+  color: var(--color-gray);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.productCodeStatus {
+  margin: 12px 142px 0 0;
+  color: var(--color-error);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.productCodeField {
+  position: relative;
+  min-width: 0;
+}
+
+.productCodeField input {
+  height: 43px;
+  padding-right: 42px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.barcodeIcon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--color-gray);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.addProductButton {
+  width: 132px;
+  min-width: 132px;
+  min-height: 43px;
+  padding-inline: 12px;
+  font-size: 1.125rem;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.addProductLabel {
+  white-space: nowrap;
+}
+
+.detailsFooter {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.detailsTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.qrStatus {
+  margin: 0;
+  color: var(--color-gray);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* --- Modal del QR de cobro --- */
+
+.qrTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 2.875rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.qrSubtitle {
+  max-width: 440px;
+  margin: 38px 0 0;
+  color: var(--color-gray);
+  font-size: 1.375rem;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.qrFrame {
+  margin-top: 38px;
+  padding: 11px;
+  border: 1px solid var(--color-box-border);
+  border-radius: 12px;
+  color: var(--color-ink);
+  line-height: 0;
+}
+
+.qrDivider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 56px 0 0;
+  color: var(--color-gray);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.qrDivider::before,
+.qrDivider::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--color-rule);
+}
+
+.qrCode {
+  min-width: 335px;
+  margin: 24px 0 0;
+  padding: 7px 18px;
+  border: 1px solid var(--color-box-border);
+  border-radius: 8px;
+  color: var(--color-ink);
+  font-size: 1.375rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.qrCloseButton {
+  min-width: 264px;
+  margin-top: 46px;
+}
+
+/* --- Responsive --- */
+
+@media (max-width: 1400px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .body[data-details="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detailsItems {
+    max-height: 420px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1400px) {
+  .body[data-details="true"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .body[data-details="true"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .screen {
+    height: calc(100vh - 132px);
+    height: calc(100dvh - 132px);
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .body[data-details="true"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .body[data-details="true"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .searchField {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .statusFilter {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .createButton {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .cards,
+  .body[data-details="true"] .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards {
+    grid-auto-rows: max-content;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .newSaleForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .productCodeRow {
+    grid-template-columns: minmax(180px, 1fr) 132px;
+  }
+
+  .productCodeHelper,
+  .productCodeStatus {
+    margin-right: 142px;
+  }
+}
+
+@media (max-width: 560px) {
+  .screen {
+    height: calc(100vh - 116px);
+    height: calc(100dvh - 116px);
+  }
+
+  .qrTitle {
+    font-size: 2rem;
+  }
+
+  .qrSubtitle {
+    margin-top: 20px;
+    font-size: 1.125rem;
+  }
+
+  .qrFrame {
+    margin-top: 24px;
+  }
+
+  .qrDivider {
+    margin-top: 28px;
+    white-space: normal;
+  }
+
+  .qrCode {
+    width: 100%;
+    min-width: 0;
+    margin-top: 18px;
+    font-size: 1.125rem;
+  }
+
+  .qrCloseButton {
+    width: 100%;
+    min-width: 0;
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 440px) {
+  .productCodeRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .addProductButton {
+    width: 132px;
+  }
+
+  .productCodeHelper,
+  .productCodeStatus {
+    margin-right: 0;
+  }
+}
+
+/* La pantalla aprovecha el alto del viewport y el historial hace scroll interno. */
+@media (min-width: 901px) {
+  .screen {
+    height: calc(100vh - 143px);
+    height: calc(100dvh - 143px);
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .cards {
+    grid-auto-rows: max-content;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .details {
+    min-height: 0;
+  }
+}
+
+@media (max-height: 680px) {
+  .body[data-details="true"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .body[data-details="true"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .body[data-details="true"] .details {
+    min-height: max-content;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .createButton,
+  .layoutButton,
+  .detailsClose {
+    transition: none;
+  }
+}
