@@ -20,7 +20,7 @@ import { MovementsToolbar } from "./MovementsToolbar";
  * Los importes del resumen se recalculan con los filtros activos.
  */
 export function MovementsView() {
-  const movements = useMovements();
+  const { error, isLoading, movements } = useMovements();
   const [status, setStatus] = useState("all");
   const [period, setPeriod] = useState("all");
   const [method, setMethod] = useState("all");
@@ -56,10 +56,19 @@ export function MovementsView() {
         status={status}
       />
 
-      <MovementsTable
-        movements={visibleMovements}
-        onResetFilters={resetFilters}
-      />
+      {movements.length > 0 ? (
+        <MovementsTable
+          movements={visibleMovements}
+          onResetFilters={resetFilters}
+        />
+      ) : (
+        <p className={styles.emptyText} role="status">
+          {error ||
+            (isLoading
+              ? "Cargando movimientos…"
+              : "Todavía no hay movimientos.")}
+        </p>
+      )}
     </section>
   );
 }

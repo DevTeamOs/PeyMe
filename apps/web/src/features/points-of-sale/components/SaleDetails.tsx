@@ -16,7 +16,7 @@ type SaleDetailsProps = {
   /** Venta a detallar; `null` es la captura de una venta nueva. */
   sale: Sale | null;
   onClose: () => void;
-  /** Genera el QR de cobro de la venta. */
+  /** Muestra el QR de cobro; solo en ventas pendientes. */
   onGenerateQr?: (saleId: string) => void;
 };
 
@@ -176,14 +176,16 @@ export function SaleDetails({ onClose, onGenerateQr, sale }: SaleDetailsProps) {
           <span>{formatCurrency(sale ? getSaleTotal(sale) : 0)}</span>
         </div>
         {sale ? (
-          <Button
-            className={styles.qrButton}
-            onClick={() => onGenerateQr?.(sale.id)}
-            size="sm"
-            variant="primary"
-          >
-            Generar QR
-          </Button>
+          sale.status === "pending" ? (
+            <Button
+              className={styles.qrButton}
+              onClick={() => onGenerateQr?.(sale.id)}
+              size="sm"
+              variant="primary"
+            >
+              Mostrar QR
+            </Button>
+          ) : null
         ) : (
           <Button
             className={styles.qrButton}

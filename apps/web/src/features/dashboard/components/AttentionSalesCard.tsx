@@ -4,24 +4,23 @@ import { CircleAlert, CircleX } from "lucide-react";
 import type { AttentionSummary } from "../utils/dashboard";
 import styles from "../dashboard.module.css";
 
-/** Ventas denegadas y con error, con acceso a cada estado en el historial. */
+/** Ventas expiradas y con error, con acceso a cada estado en el historial. */
 export function AttentionSalesCard({
-  denied,
-  error,
-  pending,
-  total,
-}: AttentionSummary) {
+  summary,
+}: {
+  summary: AttentionSummary | null;
+}) {
   const items = [
     {
-      count: denied,
-      description: "Pago rechazado",
+      count: summary?.expired,
+      description: "El QR venció sin pago",
       icon: CircleX,
-      label: "Denegadas",
-      status: "denied",
-      href: "/points-of-sale?estado=denied",
+      label: "Expiradas",
+      status: "expired",
+      href: "/points-of-sale?estado=expired",
     },
     {
-      count: error,
+      count: summary?.error,
       description: "Falló el procesamiento",
       icon: CircleAlert,
       label: "Con error",
@@ -38,7 +37,9 @@ export function AttentionSalesCard({
             Ventas que requieren atención
           </h2>
           <p className={styles.attentionNote}>
-            {pending} de {total} ventas necesitan revisión
+            {summary
+              ? `${summary.needsReview} de ${summary.total} ventas necesitan revisión`
+              : "—"}
           </p>
         </div>
       </header>
@@ -57,7 +58,8 @@ export function AttentionSalesCard({
               Ver ventas <span aria-hidden="true">&gt;</span>
               <span className={styles.srOnly}>
                 {" "}
-                {label.toLowerCase()} ({count})
+                {label.toLowerCase()}
+                {count === undefined ? "" : ` (${count})`}
               </span>
             </Link>
           </li>

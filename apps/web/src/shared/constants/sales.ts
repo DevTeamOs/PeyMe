@@ -1,16 +1,18 @@
 import type { SaleStatus } from "@payme/contracts";
 
 export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
+  pending: "Pendiente",
   accepted: "Aceptada",
-  denied: "Denegada",
+  expired: "Expirada",
   error: "Error",
 };
 
 /** Opciones del filtro de estado; `all` muestra todas las ventas. */
 export const SALE_STATUS_OPTIONS = [
   { label: "Todos", value: "all" },
+  { label: "Pendientes", value: "pending" },
   { label: "Aceptadas", value: "accepted" },
-  { label: "Denegadas", value: "denied" },
+  { label: "Expiradas", value: "expired" },
   { label: "Con error", value: "error" },
 ] as const;
 

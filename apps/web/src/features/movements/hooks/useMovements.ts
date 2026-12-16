@@ -1,10 +1,15 @@
-import { SAMPLE_MOVEMENTS } from "@/shared/data/movements";
-import type { Movement } from "@/shared/types/movement";
+import { useMemo } from "react";
 
-/**
- * Movimientos de cobro. Mientras la API no exista devuelve los datos de
- * ejemplo; al conectar el backend este es el único archivo que cambia.
- */
-export function useMovements(): readonly Movement[] {
-  return SAMPLE_MOVEMENTS;
+import { useTransactions } from "@/shared/hooks/useTransactions";
+import { sortMovementsByDate, toMovements } from "@/shared/utils/movements";
+
+/** Movimientos de cobro registrados en el API, del más reciente al más antiguo. */
+export function useMovements() {
+  const { error, isLoading, transactions } = useTransactions();
+  const movements = useMemo(
+    () => sortMovementsByDate(toMovements(transactions)),
+    [transactions],
+  );
+
+  return { error, isLoading, movements };
 }

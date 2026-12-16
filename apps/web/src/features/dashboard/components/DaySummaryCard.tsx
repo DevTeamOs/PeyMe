@@ -7,12 +7,11 @@ import { useGreeting } from "../hooks/useGreeting";
 import type { DaySummary } from "../utils/dashboard";
 import styles from "../dashboard.module.css";
 
+/** Lo que se muestra mientras no hay datos. */
+const NO_DATA = "—";
+
 /** Ganancia, número de ventas y ticket promedio del día. */
-export function DaySummaryCard({
-  averageTicketInCents,
-  profitInCents,
-  salesCount,
-}: DaySummary) {
+export function DaySummaryCard({ summary }: { summary: DaySummary | null }) {
   const greeting = useGreeting();
   const { user } = useSession();
   const firstName = user.nombres.trim().split(/\s+/)[0];
@@ -20,17 +19,17 @@ export function DaySummaryCard({
     {
       icon: Wallet,
       label: "Ganancia de hoy",
-      value: formatCurrency(profitInCents),
+      value: summary ? formatCurrency(summary.profitInCents) : NO_DATA,
     },
     {
       icon: Receipt,
       label: "Ventas de hoy",
-      value: String(salesCount),
+      value: summary ? String(summary.salesCount) : NO_DATA,
     },
     {
       icon: TrendingUp,
       label: "Ticket promedio",
-      value: formatCurrency(averageTicketInCents),
+      value: summary ? formatCurrency(summary.averageTicketInCents) : NO_DATA,
     },
   ] as const;
 

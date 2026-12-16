@@ -91,14 +91,16 @@ export function SaleCard({ isSelected, onSelect, onShowQr, sale }: SaleCardProps
           <p className={styles.cardCount}>
             {itemCount} {itemCount === 1 ? "artículo" : "artículos"}
           </p>
-          <Button
-            className={styles.qrButton}
-            onClick={() => onShowQr(sale.id)}
-            size="sm"
-            variant="primary"
-          >
-            Mostrar QR
-          </Button>
+          {sale.status === "pending" ? (
+            <Button
+              className={styles.qrButton}
+              onClick={() => onShowQr(sale.id)}
+              size="sm"
+              variant="primary"
+            >
+              Mostrar QR
+            </Button>
+          ) : null}
         </div>
       </div>
     </article>
