@@ -1,17 +1,13 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import {
   useEffect,
   useState,
   type ChangeEvent,
   type FormEvent,
 } from "react";
+import { ArrowRight, BuildingComplexPlus } from "lucide-react";
 
-import { CheckboxField } from "@/shared/components/forms/CheckboxField";
-import { ChoiceGroup } from "@/shared/components/forms/ChoiceGroup";
-import { FormField } from "@/shared/components/forms/FormField";
-import { RadioGroup } from "@/shared/components/forms/RadioGroup";
 import { SelectField } from "@/shared/components/forms/SelectField";
 import { TextField } from "@/shared/components/forms/TextField";
 import { Button } from "@/shared/components/ui/Button";
@@ -19,10 +15,8 @@ import { Button } from "@/shared/components/ui/Button";
 import {
   COMPANY_TYPES,
   COUNTRIES,
-  EMPLOYEE_RANGES,
   getCities,
   getMexicanStateValue,
-  MEXICAN_STATES,
 } from "../constants/business-form";
 import type { BusinessDetails } from "../types/business-details";
 import styles from "../business-onboarding.module.css";
@@ -33,7 +27,6 @@ const INITIAL_VALUES: BusinessDetails = {
   /* México es el único país del catálogo y habilita la búsqueda postal. */
   country: "mx",
   description: "",
-  employeeCount: "1-20",
   name: "",
   neighborhood: "",
   postalCode: "",
@@ -91,11 +84,15 @@ function normalizeLocationName(value: string): string {
 type BusinessDetailsFormProps = {
   /** Continúa al siguiente paso del alta. */
   onContinue?: (values: BusinessDetails) => void;
+  initialValues?: BusinessDetails;
 };
 
 /** Formulario del paso "Tu negocio" (datos generales y dirección). */
-export function BusinessDetailsForm({ onContinue }: BusinessDetailsFormProps) {
-  const [values, setValues] = useState<BusinessDetails>(INITIAL_VALUES);
+export function BusinessDetailsForm({
+  initialValues = INITIAL_VALUES,
+  onContinue,
+}: BusinessDetailsFormProps) {
+  const [values, setValues] = useState<BusinessDetails>(initialValues);
   const [postalPlaces, setPostalPlaces] = useState<
     readonly { label: string; value: string }[]
   >([]);
@@ -281,78 +278,96 @@ export function BusinessDetailsForm({ onContinue }: BusinessDetailsFormProps) {
     setPostalCodeStatus(postalCode.length === 5 ? "loading" : "idle");
   };
 
-  const handleStateChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const state = event.currentTarget.value;
-
-    setValues((current) => ({
-      ...current,
-      city: "",
-      neighborhood: "",
-      postalCode: postalPlaces.length > 0 ? "" : current.postalCode,
-      state,
-    }));
-    setPostalPlaces([]);
-    setPostalCodeStatus("idle");
-  };
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    // PENDIENTE: el diseño de las siguientes fases del alta no está definido.
-    console.log("Datos del negocio", values);
     onContinue?.(values);
   };
 
   return (
-    <form className={styles.form} noValidate onSubmit={handleSubmit}>
-      <FormField htmlFor="business-name" label="Nombre de tu negocio">
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <header>
+        <h1 className={styles.formHeading}>Información general de tu negocio</h1>
+        <p className={styles.formIntro}>Configura tu espacio de trabajo</p>
+      </header>
+
+      <div className={styles.field}>
+        <label className={styles.fieldLabel} htmlFor="business-name">
+          Nombre de tu negocio
+        </label>
         <TextField
+          className={styles.textInput}
           id="business-name"
           name="name"
           onChange={handleInput}
-          placeholder="Ingresa el nombre"
+          placeholder="Ej. Estudio"
           value={values.name}
+          required
         />
-      </FormField>
+      </div>
 
-      <FormField htmlFor="business-description" label="Descripción de tu negocio">
+      <div className={styles.field}>
+        <label className={styles.fieldLabel} htmlFor="business-description">
+          Descripción de tu negocio
+        </label>
         <TextField
+          className={styles.textArea}
+          maxLength={500}
           id="business-description"
           multiline
           name="description"
           onChange={handleInput}
+          placeholder="Qué haces y qué hace especial a tu negocio..."
           value={values.description}
         />
-      </FormField>
+        <p className={styles.fieldHint}>Una breve descripción es suficiente</p>
+      </div>
 
-      <FormField label="Tipo de compañía" labelId="business-company-type-label">
-        <RadioGroup
-          labelId="business-company-type-label"
-          name="companyType"
-          onChange={(value) => setField("companyType", value)}
-          options={COMPANY_TYPES}
-          value={values.companyType}
-        />
-      </FormField>
+      <section aria-labelledby="business-company-type-label" className={styles.section}>
+        <div>
+          <h2 className={styles.sectionHeading} id="business-company-type-label">
+            Tipo de empresa
+          </h2>
+          <p className={styles.sectionDescription}>
+            Selecciona la estructura legal de tu negocio.
+          </p>
+        </div>
+        <div className={styles.companyTypes} role="radiogroup" aria-labelledby="business-company-type-label">
+          {COMPANY_TYPES.map((option) => (
+            <label className={styles.optionCard} key={option.value}>
+              <input
+                checked={values.companyType === option.value}
+                name="companyType"
+                onChange={() => setField("companyType", option.value)}
+                type="radio"
+                value={option.value}
+              />
+              <BuildingComplexPlus
+                aria-hidden="true"
+                className={styles.optionIcon}
+              />
+              <span className={styles.optionCopy}>
+                <span className={styles.optionTitle}>{option.label}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </section>
 
-      <FormField label="Número de empleados" labelId="business-employees-label">
-        <ChoiceGroup
-          labelId="business-employees-label"
-          name="employeeCount"
-          onChange={(value) => setField("employeeCount", value)}
-          options={EMPLOYEE_RANGES}
-          value={values.employeeCount}
-        />
-      </FormField>
-
-      <FormField label="Dirección" labelId="business-address-label">
-        <div
-          aria-labelledby="business-address-label"
-          className={styles.addressStack}
-          role="group"
-        >
+      <section aria-labelledby="business-address-label" className={styles.section}>
+        <div>
+          <h2 className={styles.sectionHeading} id="business-address-label">
+            Ubicación de tu negocio
+          </h2>
+          <p className={styles.sectionDescription}>
+            Indica dónde se encuentra tu negocio
+          </p>
+        </div>
+        <div className={styles.addressStack}>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>País</span>
           <SelectField
             aria-label="País"
+            className={styles.selectInput}
             id="business-country"
             name="country"
             onChange={handleCountryChange}
@@ -360,10 +375,13 @@ export function BusinessDetailsForm({ onContinue }: BusinessDetailsFormProps) {
             placeholder="Seleccione el país"
             value={values.country}
           />
-          <div className={styles.addressRow}>
+          </label>
+          <label className={`${styles.field} ${styles.postalCodeField}`}>
+            <span className={styles.fieldLabel}>Código Postal</span>
             <TextField
               aria-label="Código postal"
               autoComplete="postal-code"
+              className={styles.textInput}
               id="business-postal-code"
               inputMode="numeric"
               maxLength={5}
@@ -373,16 +391,59 @@ export function BusinessDetailsForm({ onContinue }: BusinessDetailsFormProps) {
               placeholder="Código Postal"
               value={values.postalCode}
             />
-            <SelectField
-              aria-label="Estado"
-              disabled={!values.country}
-              id="business-state"
-              name="state"
-              onChange={handleStateChange}
-              options={MEXICAN_STATES}
-              placeholder="Seleccione el estado"
-              value={values.state}
+          </label>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Calle y número</span>
+            <TextField
+              autoComplete="street-address"
+              className={styles.textInput}
+              id="business-street"
+              name="street"
+              onChange={handleInput}
+              placeholder="Calle y número"
+              value={values.street}
             />
+          </label>
+          <div className={styles.addressColumns}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Colonia <span className={styles.fieldHint}>Opcional</span></span>
+              {postalPlaces.length > 0 ? (
+                <SelectField
+                  aria-label="Colonia"
+                  className={styles.selectInput}
+                  id="business-neighborhood"
+                  name="neighborhood"
+                  onChange={handleInput}
+                  options={postalPlaces}
+                  placeholder="Colonia"
+                  value={values.neighborhood}
+                />
+              ) : (
+                <TextField
+                  aria-label="Colonia"
+                  className={styles.textInput}
+                  id="business-neighborhood"
+                  name="neighborhood"
+                  onChange={handleInput}
+                  placeholder="Colonia"
+                  value={values.neighborhood}
+                />
+              )}
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Ciudad</span>
+              <SelectField
+                aria-label="Ciudad"
+                className={styles.selectInput}
+                disabled={!values.country}
+                id="business-city"
+                name="city"
+                onChange={handleInput}
+                options={cities}
+                placeholder="Selecciona la ciudad"
+                value={values.city}
+              />
+            </label>
           </div>
           {postalCodeStatus !== "idle" ? (
             <p
@@ -399,66 +460,22 @@ export function BusinessDetailsForm({ onContinue }: BusinessDetailsFormProps) {
                     : "No se pudo consultar el código postal. Completa la dirección manualmente."}
             </p>
           ) : null}
-          <SelectField
-            aria-label="Ciudad"
-            disabled={!values.country}
-            id="business-city"
-            name="city"
-            onChange={handleInput}
-            options={cities}
-            placeholder={
-              values.country ? "Seleccione la ciudad" : "Elija primero el país"
-            }
-            value={values.city}
-          />
-          {postalPlaces.length > 0 ? (
-            <SelectField
-              aria-label="Colonia"
-              id="business-neighborhood"
-              name="neighborhood"
-              onChange={handleInput}
-              options={postalPlaces}
-              placeholder="Seleccione la colonia"
-              value={values.neighborhood}
-            />
-          ) : (
-            <TextField
-              aria-label="Colonia"
-              id="business-neighborhood"
-              name="neighborhood"
-              onChange={handleInput}
-              placeholder="Colonia"
-              value={values.neighborhood}
-            />
-          )}
-          <TextField
-            aria-label="Calle y número"
-            id="business-street"
-            name="street"
-            onChange={handleInput}
-            placeholder="Calle y número"
-            value={values.street}
-          />
         </div>
-      </FormField>
-
-      <FormField
-        label="Dirección de facturación"
-        labelId="business-billing-label"
-      >
-        <CheckboxField
-          checked={values.sameBillingAddress}
-          id="business-billing-same"
-          label="Misma que la dirección del negocio"
-          onChange={(checked) => setField("sameBillingAddress", checked)}
-        />
-      </FormField>
+        <label className={styles.checkboxRow} htmlFor="business-billing-same">
+          <input
+            checked={values.sameBillingAddress}
+            id="business-billing-same"
+            onChange={(event) => setField("sameBillingAddress", event.target.checked)}
+            type="checkbox"
+          />
+          <span>Usar esta misma dirección para facturación</span>
+        </label>
+      </section>
 
       <div className={styles.formFooter}>
-        <span aria-hidden="true" className={styles.formDivider} />
         <Button className={styles.submitButton} type="submit">
           Continuar
-          <ArrowRight aria-hidden="true" size={20} strokeWidth={2} />
+          <ArrowRight aria-hidden="true" size={16} strokeWidth={2} />
         </Button>
       </div>
     </form>
