@@ -3,7 +3,6 @@ export type BusinessDetails = {
   name: string;
   description: string;
   companyType: string;
-  employeeCount: string;
   country: string;
   state: string;
   street: string;
