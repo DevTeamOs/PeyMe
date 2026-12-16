@@ -125,6 +125,145 @@ export function TeamDetailsForm({
     });
   };
 
+  // Ocupa el lugar del recuadro vacío o de la tarjeta que se edita; si ya hay
+  // empleados, el alta de otro va debajo de la lista.
+  const employeeEditor = (
+    <form
+      className={styles.employeeEditor}
+      noValidate
+      onSubmit={saveEmployee}
+    >
+      <h3 className={styles.employeeEditorTitle}>
+        {editingEmployeeId ? "Editar empleado" : "Nuevo empleado"}
+      </h3>
+      <div className={styles.employeeEditorFields}>
+        <div className={styles.field}>
+          <label
+            className={styles.fieldLabel}
+            htmlFor="employee-name"
+          >
+            Nombre completo
+          </label>
+          <TextField
+            aria-describedby={
+              employeeErrors.name ? "employee-name-error" : undefined
+            }
+            aria-invalid={Boolean(employeeErrors.name)}
+            autoComplete="name"
+            className={styles.textInput}
+            id="employee-name"
+            onChange={(event) => {
+              const name = event.currentTarget.value;
+
+              setEmployeeDraft((current) => ({
+                ...current,
+                name,
+              }));
+            }}
+            placeholder="Nombre y apellidos"
+            required
+            value={employeeDraft.name}
+          />
+          {employeeErrors.name ? (
+            <p
+              className={styles.employeeError}
+              id="employee-name-error"
+              role="alert"
+            >
+              {employeeErrors.name}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field}>
+          <label
+            className={styles.fieldLabel}
+            htmlFor="employee-email"
+          >
+            Correo electrónico
+          </label>
+          <TextField
+            aria-describedby={
+              employeeErrors.email ? "employee-email-error" : undefined
+            }
+            aria-invalid={Boolean(employeeErrors.email)}
+            autoComplete="email"
+            className={styles.textInput}
+            id="employee-email"
+            onChange={(event) => {
+              const email = event.currentTarget.value;
+
+              setEmployeeDraft((current) => ({
+                ...current,
+                email,
+              }));
+            }}
+            placeholder="correo@ejemplo.com"
+            required
+            type="email"
+            value={employeeDraft.email}
+          />
+          {employeeErrors.email ? (
+            <p
+              className={styles.employeeError}
+              id="employee-email-error"
+              role="alert"
+            >
+              {employeeErrors.email}
+            </p>
+          ) : null}
+        </div>
+        <div className={styles.field}>
+          <label
+            className={styles.fieldLabel}
+            htmlFor="employee-phone"
+          >
+            Teléfono (opcional)
+          </label>
+          <TextField
+            aria-describedby={
+              employeeErrors.phone ? "employee-phone-error" : undefined
+            }
+            aria-invalid={Boolean(employeeErrors.phone)}
+            autoComplete="tel"
+            className={styles.textInput}
+            id="employee-phone"
+            inputMode="numeric"
+            onChange={(event) => {
+              const phone = toPhoneDigits(event.currentTarget.value);
+
+              setEmployeeDraft((current) => ({
+                ...current,
+                phone,
+              }));
+            }}
+            placeholder="5512345678"
+            type="tel"
+            value={employeeDraft.phone}
+          />
+          {employeeErrors.phone ? (
+            <p
+              className={styles.employeeError}
+              id="employee-phone-error"
+              role="alert"
+            >
+              {employeeErrors.phone}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <div className={styles.employeeEditorActions}>
+        <Button
+          onClick={closeEmployeeEditor}
+          type="button"
+          variant="secondary"
+        >
+          Cancelar
+        </Button>
+        <Button type="submit">Guardar</Button>
+      </div>
+    </form>
+  );
+
   return (
     <div className={styles.form}>
       <form
@@ -239,200 +378,77 @@ export function TeamDetailsForm({
             invitaciones.
           </p>
         </div>
-        <div className={styles.employeePanel}>
-          {employees.length === 0 ? (
-            <>
-              <span aria-hidden="true" className={styles.employeeEmptyIcon}>
-                <Users size={28} strokeWidth={1.6} />
-              </span>
-              <div>
-                <h3 className={styles.employeeEmptyTitle}>
-                  Tu equipo empieza aquí
-                </h3>
-                <p className={styles.employeeEmptyDescription}>
-                  Aún no tienes agregado ningún empleado
-                </p>
-              </div>
-            </>
-          ) : (
-            <ul aria-label="Empleados agregados" className={styles.employeeList}>
-              {employees.map((employee) => (
-                <li className={styles.employeeRow} key={employee.id}>
-                  <span className={styles.employeeInfo}>
-                    <span className={styles.employeeName}>
-                      {employee.name}
-                    </span>
-                    <span className={styles.employeeEmail}>
-                      {employee.email}
-                      {employee.phone ? ` · ${employee.phone}` : ""}
-                    </span>
-                  </span>
-                  <span className={styles.employeeRowActions}>
-                    <button
-                      aria-label={`Editar a ${employee.name}`}
-                      className={styles.employeeActionButton}
-                      disabled={isEmployeeEditorOpen}
-                      onClick={() => openEditEmployeeEditor(employee)}
-                      type="button"
-                    >
-                      <Pencil aria-hidden="true" size={22} />
-                    </button>
-                    <button
-                      aria-label={`Quitar a ${employee.name}`}
-                      className={styles.employeeActionButton}
-                      disabled={isEmployeeEditorOpen}
-                      onClick={() =>
-                        setEmployees((current) =>
-                          current.filter((item) => item.id !== employee.id),
-                        )
-                      }
-                      type="button"
-                    >
-                      <Trash2 aria-hidden="true" size={22} />
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {isEmployeeEditorOpen ? (
-          <form
-            className={styles.employeeEditor}
-            noValidate
-            onSubmit={saveEmployee}
-          >
-            <h3 className={styles.employeeEditorTitle}>
-              {editingEmployeeId ? "Editar empleado" : "Nuevo empleado"}
-            </h3>
-            <div className={styles.employeeEditorFields}>
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="employee-name"
-                >
-                  Nombre completo
-                </label>
-                <TextField
-                  aria-describedby={
-                    employeeErrors.name ? "employee-name-error" : undefined
-                  }
-                  aria-invalid={Boolean(employeeErrors.name)}
-                  autoComplete="name"
-                  className={styles.textInput}
-                  id="employee-name"
-                  onChange={(event) => {
-                    const name = event.currentTarget.value;
-
-                    setEmployeeDraft((current) => ({
-                      ...current,
-                      name,
-                    }));
-                  }}
-                  placeholder="Nombre y apellidos"
-                  required
-                  value={employeeDraft.name}
-                />
-                {employeeErrors.name ? (
-                  <p
-                    className={styles.employeeError}
-                    id="employee-name-error"
-                    role="alert"
-                  >
-                    {employeeErrors.name}
-                  </p>
-                ) : null}
-              </div>
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="employee-email"
-                >
-                  Correo electrónico
-                </label>
-                <TextField
-                  aria-describedby={
-                    employeeErrors.email ? "employee-email-error" : undefined
-                  }
-                  aria-invalid={Boolean(employeeErrors.email)}
-                  autoComplete="email"
-                  className={styles.textInput}
-                  id="employee-email"
-                  onChange={(event) => {
-                    const email = event.currentTarget.value;
-
-                    setEmployeeDraft((current) => ({
-                      ...current,
-                      email,
-                    }));
-                  }}
-                  placeholder="correo@ejemplo.com"
-                  required
-                  type="email"
-                  value={employeeDraft.email}
-                />
-                {employeeErrors.email ? (
-                  <p
-                    className={styles.employeeError}
-                    id="employee-email-error"
-                    role="alert"
-                  >
-                    {employeeErrors.email}
-                  </p>
-                ) : null}
-              </div>
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="employee-phone"
-                >
-                  Teléfono (opcional)
-                </label>
-                <TextField
-                  aria-describedby={
-                    employeeErrors.phone ? "employee-phone-error" : undefined
-                  }
-                  aria-invalid={Boolean(employeeErrors.phone)}
-                  autoComplete="tel"
-                  className={styles.textInput}
-                  id="employee-phone"
-                  inputMode="numeric"
-                  onChange={(event) => {
-                    const phone = toPhoneDigits(event.currentTarget.value);
-
-                    setEmployeeDraft((current) => ({
-                      ...current,
-                      phone,
-                    }));
-                  }}
-                  placeholder="5512345678"
-                  type="tel"
-                  value={employeeDraft.phone}
-                />
-                {employeeErrors.phone ? (
-                  <p
-                    className={styles.employeeError}
-                    id="employee-phone-error"
-                    role="alert"
-                  >
-                    {employeeErrors.phone}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            <div className={styles.employeeEditorActions}>
-              <Button
-                onClick={closeEmployeeEditor}
-                type="button"
-                variant="secondary"
-              >
-                Cancelar
-              </Button>
-              <Button type="submit">Guardar</Button>
-            </div>
-          </form>
+        {isEmployeeEditorOpen && employees.length === 0 ? (
+          employeeEditor
         ) : (
+          <div className={styles.employeePanel}>
+            {employees.length === 0 ? (
+              <>
+                <span aria-hidden="true" className={styles.employeeEmptyIcon}>
+                  <Users size={28} strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h3 className={styles.employeeEmptyTitle}>
+                    Tu equipo empieza aquí
+                  </h3>
+                  <p className={styles.employeeEmptyDescription}>
+                    Aún no tienes agregado ningún empleado
+                  </p>
+                </div>
+              </>
+            ) : (
+              <ul aria-label="Empleados agregados" className={styles.employeeList}>
+                {employees.map((employee) =>
+                  employee.id === editingEmployeeId ? (
+                    <li key={employee.id}>{employeeEditor}</li>
+                  ) : (
+                    <li className={styles.employeeRow} key={employee.id}>
+                      <span className={styles.employeeInfo}>
+                        <span className={styles.employeeName}>
+                          {employee.name}
+                        </span>
+                        <span className={styles.employeeEmail}>
+                          {employee.email}
+                          {employee.phone ? ` · ${employee.phone}` : ""}
+                        </span>
+                      </span>
+                      <span className={styles.employeeRowActions}>
+                        <button
+                          aria-label={`Editar a ${employee.name}`}
+                          className={styles.employeeActionButton}
+                          disabled={isEmployeeEditorOpen}
+                          onClick={() => openEditEmployeeEditor(employee)}
+                          type="button"
+                        >
+                          <Pencil aria-hidden="true" size={22} />
+                        </button>
+                        <button
+                          aria-label={`Quitar a ${employee.name}`}
+                          className={styles.employeeActionButton}
+                          disabled={isEmployeeEditorOpen}
+                          onClick={() =>
+                            setEmployees((current) =>
+                              current.filter((item) => item.id !== employee.id),
+                            )
+                          }
+                          type="button"
+                        >
+                          <Trash2 aria-hidden="true" size={22} />
+                        </button>
+                      </span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {isEmployeeEditorOpen && !editingEmployeeId && employees.length > 0
+          ? employeeEditor
+          : null}
+
+        {isEmployeeEditorOpen ? null : (
           <div className={styles.employeeActions}>
             <Button
               className={styles.addEmployeeButton}
