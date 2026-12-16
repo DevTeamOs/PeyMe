@@ -1,26 +1,34 @@
 import { useMemo } from "react";
 
-import { SAMPLE_MOVEMENTS } from "@/shared/data/movements";
-import { SAMPLE_SALES } from "@/shared/data/sales";
+import { useTransactions } from "@/shared/hooks/useTransactions";
+import { toMovements } from "@/shared/utils/movements";
+import { toSale } from "@/shared/utils/sales";
 
 import {
-  getLatestDaySummary,
   getLatestMovements,
   getSalesNeedingAttention,
+  getTodaySummary,
 } from "../utils/dashboard";
 
 /**
- * Datos del dashboard. Mientras la API no exista se arman con los datos de
- * ejemplo de ventas y movimientos; al conectar el backend, este es el único
- * archivo que cambia.
+ * Datos del dashboard, armados con las transacciones del API. Los resúmenes
+ * son `null` mientras no hay datos, para no mostrar ceros que no son reales.
  */
 export function useDashboardData() {
-  return useMemo(
-    () => ({
-      attention: getSalesNeedingAttention(SAMPLE_SALES),
-      daySummary: getLatestDaySummary(SAMPLE_MOVEMENTS),
-      recentMovements: getLatestMovements(SAMPLE_MOVEMENTS),
-    }),
-    [],
-  );
+  const { error, isLoading, transactions } = useTransactions();
+
+  return useMemo(() => {
+    const movements = toMovements(transactions);
+    const isReady = !isLoading && !error;
+
+    return {
+      attention: isReady
+        ? getSalesNeedingAttention(transactions.map(toSale))
+        : null,
+      daySummary: isReady ? getTodaySummary(movements) : null,
+      error,
+      isLoading,
+      recentMovements: getLatestMovements(movements),
+    };
+  }, [error, isLoading, transactions]);
 }

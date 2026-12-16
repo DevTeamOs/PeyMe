@@ -1,9 +1,32 @@
-import type { MovementStatus, PaymentMethod } from "@payme/contracts";
+import type {
+  MovementStatus,
+  PaymentMethod,
+  TransactionResponse,
+} from "@payme/contracts";
 
 import { PAYMENT_METHOD_LABELS } from "@/shared/constants/movements";
 import type { Movement } from "@/shared/types/movement";
 import { formatCurrency } from "@/shared/utils/currency";
 import { formatDateAndTime, getDateKey } from "@/shared/utils/date";
+
+/**
+ * Movimientos a partir de las transacciones. Un cobro pendiente todavía no es
+ * un movimiento; uno expirado o con error cuenta como cancelado.
+ */
+export function toMovements(
+  transactions: readonly TransactionResponse[],
+): readonly Movement[] {
+  return transactions
+    .filter(({ estado }) => estado !== "pendiente")
+    .map((transaction) => ({
+      amountInCents: Math.round(transaction.monto * 100),
+      createdAt: transaction.pagadoEn ?? transaction.createdAt,
+      id: transaction.id,
+      method: "codi",
+      quantity: 1,
+      status: transaction.estado === "pagado" ? "accepted" : "cancelled",
+    }));
+}
 
 /** Ganancia acumulada de los cobros aceptados, en centavos. */
 export function getAcceptedTotal(movements: readonly Movement[]) {

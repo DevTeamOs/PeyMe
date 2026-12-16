@@ -241,7 +241,7 @@
   color: var(--color-ink);
 }
 
-.attentionIcon[data-status="denied"] {
+.attentionIcon[data-status="expired"] {
   background: var(--color-badge-denied);
 }
 

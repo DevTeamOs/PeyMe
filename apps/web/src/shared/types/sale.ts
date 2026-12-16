@@ -9,10 +9,13 @@ export type SaleItem = {
 };
 
 export type Sale = {
-  /** Folio sin `#`: el navegador leería el `#` como ancla en `/points-of-sale/[id]`. */
+  /** Identificador de la transacción en el API. */
   id: string;
-  /** Código CODI que viaja dentro del QR de cobro. */
-  codiCode: string;
+  businessId: string;
+  /** Código CoDi que viaja dentro del QR; `null` si el QR no llegó a crearse. */
+  codiCode: string | null;
+  /** Vencimiento del QR en ISO 8601; `null` si no vence. */
+  expiresAt: string | null;
   /** Fecha y hora en ISO 8601. */
   createdAt: string;
   status: SaleStatus;

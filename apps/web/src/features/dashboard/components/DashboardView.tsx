@@ -14,17 +14,24 @@ import { RecentMovementsCard } from "./RecentMovementsCard";
  * fuentes que las pantallas de ventas y de movimientos.
  */
 export function DashboardView() {
-  const { attention, daySummary, recentMovements } = useDashboardData();
+  const { attention, daySummary, error, isLoading, recentMovements } =
+    useDashboardData();
 
   return (
     <section aria-label="Dashboard" className={styles.screen}>
-      <DaySummaryCard {...daySummary} />
+      <DaySummaryCard summary={daySummary} />
 
       <div className={styles.columns}>
-        <RecentMovementsCard movements={recentMovements} />
+        <RecentMovementsCard
+          emptyText={
+            error ||
+            (isLoading ? "Cargando movimientos…" : "Todavía no hay movimientos.")
+          }
+          movements={recentMovements}
+        />
 
         <div className={styles.aside}>
-          <AttentionSalesCard {...attention} />
+          <AttentionSalesCard summary={attention} />
           <QuickActionsCard />
         </div>
       </div>

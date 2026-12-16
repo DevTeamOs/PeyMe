@@ -15,27 +15,13 @@ export type DaySummary = {
   averageTicketInCents: number;
 };
 
-/**
- * Resumen del día con los cobros aceptados.
- * Los datos de ejemplo son de días pasados, así que se toma el día más
- * reciente con movimientos; con la API serán los de hoy.
- */
-export function getLatestDaySummary(
-  movements: readonly Movement[],
-): DaySummary {
-  if (movements.length === 0) {
-    return { averageTicketInCents: 0, profitInCents: 0, salesCount: 0 };
-  }
-
-  const latestDay = movements
-    .map((movement) => getDateKey(movement.createdAt))
-    .sort()
-    .at(-1);
-
+/** Resumen de hoy con los cobros aceptados. */
+export function getTodaySummary(movements: readonly Movement[]): DaySummary {
+  const today = getDateKey(new Date().toISOString());
   const accepted = movements.filter(
     (movement) =>
       movement.status === "accepted" &&
-      getDateKey(movement.createdAt) === latestDay,
+      getDateKey(movement.createdAt) === today,
   );
 
   return {
@@ -46,23 +32,24 @@ export function getLatestDaySummary(
 }
 
 export type AttentionSummary = {
-  denied: number;
+  expired: number;
   error: number;
-  pending: number;
+  /** Suma de expiradas y con error. */
+  needsReview: number;
   total: number;
 };
 
-/** Cuántas ventas quedaron denegadas o con error. */
+/** Cuántas ventas expiraron o quedaron con error. */
 export function getSalesNeedingAttention(
   sales: readonly Sale[],
 ): AttentionSummary {
   const countByStatus = (status: SaleStatus) =>
     sales.filter((sale) => sale.status === status).length;
 
-  const denied = countByStatus("denied");
+  const expired = countByStatus("expired");
   const error = countByStatus("error");
 
-  return { denied, error, pending: denied + error, total: sales.length };
+  return { error, expired, needsReview: expired + error, total: sales.length };
 }
 
 /** Los movimientos más recientes, ya ordenados. */

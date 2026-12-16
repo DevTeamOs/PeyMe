@@ -8,11 +8,16 @@ import { formatDateAndTime } from "@/shared/utils/date";
 import styles from "../dashboard.module.css";
 
 type RecentMovementsCardProps = {
+  /** Texto que se muestra cuando no hay movimientos que listar. */
+  emptyText: string;
   movements: readonly Movement[];
 };
 
 /** Los últimos cobros, con fecha, método e importe. */
-export function RecentMovementsCard({ movements }: RecentMovementsCardProps) {
+export function RecentMovementsCard({
+  emptyText,
+  movements,
+}: RecentMovementsCardProps) {
   return (
     <section aria-labelledby="dashboard-recent-movements" className={styles.card}>
       <header className={styles.cardHeader}>
@@ -63,7 +68,7 @@ export function RecentMovementsCard({ movements }: RecentMovementsCardProps) {
           </table>
         </div>
       ) : (
-        <p className={styles.emptyText}>Todavía no hay movimientos.</p>
+        <p className={styles.emptyText}>{emptyText}</p>
       )}
     </section>
   );
