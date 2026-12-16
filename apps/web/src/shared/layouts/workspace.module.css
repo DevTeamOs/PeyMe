@@ -1,0 +1,33 @@
+/* Estructura del workspace: barra lateral, barra superior y área de contenido. */
+
+.workspace {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-canvas);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 48px;
+}
+
+@media (max-width: 900px) {
+  .content {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .content {
+    padding: 24px 16px;
+  }
+}

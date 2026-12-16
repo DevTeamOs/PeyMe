@@ -3,17 +3,25 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/run.test.ts"
   },
   "dependencies": {
-    "@payme/contracts": "workspace:*"
+    "@payme/contracts": "workspace:*",
+    "dotenv": "^18.0.10",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/pg": "^8.23.1",
     "tsx": "^4",
     "typescript": "^5"
   }

@@ -14,7 +14,6 @@ modules/<contexto>/          business, payment, point-of-sale, transaction, user
   domain/                    Entidades, value objects, eventos, excepciones. Sin dependencias externas.
   application/
     use-cases/               Un caso de uso por clase (SRP)
-    ports/inbound/           Interfaces que exponen los casos de uso
     ports/outbound/          Interfaces que el caso de uso necesita (repositorios, proveedores)
     dto/                     Entrada/salida de los casos de uso
   infrastructure/            Implementaciones de los puertos outbound (Supabase, CoDi…)
